@@ -450,7 +450,8 @@
         "scrollUp": "Up",
         "timerStart": "Timer started",
         "timerStop": "Timer stopped"
-      }
+      },
+      "switch": "Voice control"
     },
     "youCooked": "You cooked this."
   },

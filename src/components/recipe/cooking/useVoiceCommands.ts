@@ -6,14 +6,49 @@ import { matchVoiceCommand, voiceGrammar, voiceModelUrl, type VoiceCommand, type
 /**
  * Hands-free control for cooking mode, recognised entirely in the browser by Vosk (WebAssembly, in a worker).
  *
- * - Off until the cook turns it on, and only while the cooking screen is open: leaving the page, switching tab
- *   or turning it off closes the microphone.
+ * - On by default in cooking mode, with a switch to turn it off that this device remembers (useVoicePreference).
+ *   It only runs while the cooking screen is open: leaving the page, switching tab or turning it off closes
+ *   the microphone.
  * - Nothing is recorded. Sound goes from the microphone to the recogniser in small chunks and is dropped once
  *   it has been listened to; nothing is stored, and nothing is sent to our server or anyone else's.
  * - The recogniser only knows the cooking commands (see lib/voice-commands), so it cannot write down
  *   anything else that is said.
  * - The model (~50 MB) is downloaded the first time and then kept by the browser (IndexedDB).
  */
+
+/* ───────────── the cook's choice, remembered on this device ───────────── */
+
+const PREF_KEY = "cook-voice";
+const PREF_EVENT = "cook-voice-change";
+const subscribePref = (notify: () => void) => {
+  window.addEventListener("storage", notify);
+  window.addEventListener(PREF_EVENT, notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener(PREF_EVENT, notify);
+  };
+};
+const readPref = () => {
+  try {
+    return window.localStorage.getItem(PREF_KEY) !== "off";
+  } catch {
+    return true;
+  }
+};
+
+/** Whether voice control should run in cooking mode. On unless the cook has switched it off on this device. */
+export function useVoicePreference(): [boolean, (on: boolean) => void] {
+  const on = React.useSyncExternalStore(subscribePref, readPref, () => true);
+  const set = React.useCallback((value: boolean) => {
+    try {
+      window.localStorage.setItem(PREF_KEY, value ? "on" : "off");
+    } catch {
+      // Private mode: the choice lasts until the page is closed.
+    }
+    window.dispatchEvent(new Event(PREF_EVENT));
+  }, []);
+  return [on, set];
+}
 
 export type VoiceStatus = "off" | "loading" | "listening" | "paused" | "denied" | "unsupported" | "error";
 
@@ -41,6 +76,8 @@ interface Running {
   context: AudioContext;
   processor: ScriptProcessorNode;
   source: MediaStreamAudioSourceNode;
+  /** Removes the listener that starts the sound once the cook first touches the page, if one is waiting. */
+  unwatchGesture: () => void;
 }
 
 export function voiceSupported(): boolean {
@@ -69,6 +106,7 @@ export function useVoiceCommands(lang: VoiceLang | null, onCommand: (command: Vo
     const r = running.current;
     running.current = null;
     if (!r) return;
+    r.unwatchGesture();
     r.processor.onaudioprocess = null;
     r.source.disconnect();
     r.processor.disconnect();
@@ -153,7 +191,17 @@ export function useVoiceCommands(lang: VoiceLang | null, onCommand: (command: Vo
       processor.connect(context.destination);
       await context.resume().catch(() => undefined);
 
-      running.current = { client, recognizer, stream, context, processor, source };
+      // Voice control starts by itself when cooking mode opens. A browser that has not seen a tap on this page yet
+      // keeps the audio stopped; the first touch or key press starts it.
+      const gestures = ["pointerdown", "keydown", "touchstart"] as const;
+      const onGesture = () => {
+        if (context.state === "suspended" && document.visibilityState === "visible") void context.resume().catch(() => undefined);
+        if (context.state === "running") unwatchGesture();
+      };
+      const unwatchGesture = () => gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
+      if (context.state !== "running") gestures.forEach((g) => window.addEventListener(g, onGesture, true));
+
+      running.current = { client, recognizer, stream, context, processor, source, unwatchGesture };
       setStatus(document.visibilityState === "visible" ? "listening" : "paused");
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
@@ -163,11 +211,6 @@ export function useVoiceCommands(lang: VoiceLang | null, onCommand: (command: Vo
       setStatus(name === "NotAllowedError" || name === "SecurityError" ? "denied" : name === "NotFoundError" ? "unsupported" : "error");
     }
   }, [lang]);
-
-  const toggle = React.useCallback(() => {
-    if (status === "loading" || status === "listening" || status === "paused") stop();
-    else void start();
-  }, [status, start, stop]);
 
   /* — not listening while the tab is hidden; carries on when the cook comes back — */
   React.useEffect(() => {
@@ -197,5 +240,5 @@ export function useVoiceCommands(lang: VoiceLang | null, onCommand: (command: Vo
     [teardown],
   );
 
-  return { status, heard, start, stop, toggle, available: !!lang };
+  return { status, heard, start, stop, available: !!lang };
 }

@@ -9,8 +9,8 @@ import { StepMedia } from "@/components/recipe/StepMedia";
 import { StageRail } from "@/components/recipe/cooking/StageRail";
 import { TimerRing } from "@/components/recipe/cooking/TimerRing";
 import { useCookTimers } from "@/components/recipe/cooking/useCookTimers";
-import { useVoiceCommands } from "@/components/recipe/cooking/useVoiceCommands";
-import { VoiceButton, VoiceStatusBar } from "@/components/recipe/cooking/VoiceControl";
+import { useVoiceCommands, useVoicePreference } from "@/components/recipe/cooking/useVoiceCommands";
+import { VoiceStatusBar, VoiceSwitch } from "@/components/recipe/cooking/VoiceControl";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { FullscreenButton } from "@/components/layout/FullscreenButton";
 import { Button } from "@/components/ui/Button";
@@ -247,11 +247,15 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
     [finished, overviewOpen, recipe.steps, index, next, prev, timers, unlockSound],
   );
   const voice = useVoiceCommands(voiceLangFor(locale), onVoice);
-  const stopVoice = voice.stop;
-  // The microphone is for cooking only: it closes on the finished screen.
+  const [voiceOn, setVoiceOn] = useVoicePreference();
+  const { available: voiceAvailable, start: startVoice, stop: stopVoice } = voice;
+  // On by default while cooking (unless switched off on this device); the microphone closes on the finished screen.
+  const voiceWanted = voiceAvailable && voiceOn && !finished && !locked;
   React.useEffect(() => {
-    if (finished) stopVoice();
-  }, [finished, stopVoice]);
+    if (!voiceWanted) return;
+    void startVoice();
+    return stopVoice;
+  }, [voiceWanted, startVoice, stopVoice]);
 
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -367,7 +371,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
             <span className="ml-2 hidden text-amber-600 sm:inline">· {servings} {t("servings.unit")}</span>
           </p>
           <div className="flex shrink-0 items-center gap-1">
-            {voice.available && <VoiceButton status={voice.status} onToggle={voice.toggle} />}
+            {voice.available && <VoiceSwitch on={voiceOn} status={voice.status} onChange={setVoiceOn} />}
             <FullscreenButton className="h-12 w-12" />
             <button
               type="button"

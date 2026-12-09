@@ -448,7 +448,8 @@
         "scrollUp": "Tepaga",
         "timerStart": "Taymer boshlandi",
         "timerStop": "Taymer to‘xtatildi"
-      }
+      },
+      "switch": "Ovozli boshqaruv"
     },
     "youCooked": "Siz buni pishirdingiz."
   },
