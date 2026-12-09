@@ -59,11 +59,17 @@ export function VoiceStatusBar({ status, heard }: { status: VoiceStatus; heard: 
   }, [listening]);
   if (status === "off") return null;
   const problem = status === "denied" || status === "unsupported" || status === "error";
+  // Once the hint has gone, "listening" is shown by the dot in the switch; phones and short screens keep the line
+  // for screen readers only, so a command it confirms is still announced.
+  const quiet = listening && !hint && !heard;
   return (
     <div
       role="status"
       aria-live="polite"
-      className={cn("mx-auto mt-2 max-w-6xl rounded-2xl px-4 text-center text-sm", listening && !hint && !heard ? "py-1" : "py-2 sm:text-base", problem ? "bg-clay-100 text-amber-950" : "bg-sage-50 text-sage-900")}
+      className={cn(
+        "mx-auto mt-2 max-w-6xl rounded-2xl px-3 text-center text-xs sm:px-4 sm:text-sm short:mt-1",
+        quiet ? "py-1 max-sm:sr-only short:sr-only" : "py-1.5 sm:py-2 sm:text-base short:py-1",
+        problem ? "bg-clay-100 text-amber-950" : "bg-sage-50 text-sage-900")}
     >
       {problem ? (
         t(`cook.voice.${status}`)
@@ -76,7 +82,7 @@ export function VoiceStatusBar({ status, heard }: { status: VoiceStatus; heard: 
       ) : hint ? (
         <>
           <span className="font-semibold">{t("cook.voice.listening")}</span> · {t("cook.voice.hint")}
-          <span className="block text-xs text-sage-700">{t("cook.voice.private")}</span>
+          <span className="hidden text-xs text-sage-700 sm:block short:hidden">{t("cook.voice.private")}</span>
         </>
       ) : (
         <span className="inline-flex items-center gap-2 font-semibold" title={t("cook.voice.hint")}>
