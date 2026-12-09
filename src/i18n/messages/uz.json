@@ -429,6 +429,28 @@
     "tip": "Maslahat: {tip}",
     "tipTitle": "Maslahat",
     "toHome": "Bosh sahifaga",
+    "voice": {
+      "turnOn": "Ovozli boshqaruvni yoqish",
+      "turnOff": "Ovozli boshqaruvni o‘chirish",
+      "loading": "Ovoz modeli yuklanmoqda… Birinchi marta ~50 MB, keyin telefonda saqlanadi.",
+      "listening": "Tinglayapman",
+      "paused": "Ovozli boshqaruv to‘xtatildi",
+      "denied": "Mikrofonga ruxsat berilmadi. Uni brauzer sozlamalarida yoqing.",
+      "unsupported": "Bu brauzer yoki qurilmada ovozli boshqaruv ishlamaydi.",
+      "error": "Ovozli boshqaruvni yoqib bo‘lmadi. Keyinroq urinib ko‘ring.",
+      "hint": "Ayting: «oldinga», «orqaga», «video», «pastga», «tepaga», «taymer start», «taymer stop»",
+      "private": "Ovoz faqat shu qurilmada tinglanadi va hech qayerga yozilmaydi.",
+      "cmd": {
+        "next": "Keyingi bosqich",
+        "prev": "Oldingi bosqich",
+        "video": "Video",
+        "scrollDown": "Pastga",
+        "scrollUp": "Tepaga",
+        "timerStart": "Taymer boshlandi",
+        "timerStop": "Taymer to‘xtatildi"
+      },
+      "switch": "Ovozli boshqaruv"
+    },
     "youCooked": "Siz buni pishirdingiz."
   },
   "cookbook": {

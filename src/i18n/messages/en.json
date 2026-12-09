@@ -431,6 +431,28 @@
     "tip": "Tip: {tip}",
     "tipTitle": "Tip",
     "toHome": "Go to home page",
+    "voice": {
+      "turnOn": "Turn on voice control",
+      "turnOff": "Turn off voice control",
+      "loading": "Loading the voice model… About 50 MB the first time, then it stays on this device.",
+      "listening": "Listening",
+      "paused": "Voice control paused",
+      "denied": "No access to the microphone. Allow it in your browser settings.",
+      "unsupported": "Voice control does not work in this browser or on this device.",
+      "error": "Voice control could not be turned on. Please try again later.",
+      "hint": "Say: “next”, “back”, “video”, “down”, “up”, “timer start”, “timer stop”",
+      "private": "Your voice is only listened to on this device and never recorded.",
+      "cmd": {
+        "next": "Next stage",
+        "prev": "Previous stage",
+        "video": "Video",
+        "scrollDown": "Down",
+        "scrollUp": "Up",
+        "timerStart": "Timer started",
+        "timerStop": "Timer stopped"
+      },
+      "switch": "Voice control"
+    },
     "youCooked": "You cooked this."
   },
   "cookbook": {

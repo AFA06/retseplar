@@ -9,12 +9,15 @@ import { StepMedia } from "@/components/recipe/StepMedia";
 import { StageRail } from "@/components/recipe/cooking/StageRail";
 import { TimerRing } from "@/components/recipe/cooking/TimerRing";
 import { useCookTimers } from "@/components/recipe/cooking/useCookTimers";
+import { useVoiceCommands, useVoicePreference } from "@/components/recipe/cooking/useVoiceCommands";
+import { VoiceStatusBar, VoiceSwitch } from "@/components/recipe/cooking/VoiceControl";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 import { FullscreenButton } from "@/components/layout/FullscreenButton";
 import { Button } from "@/components/ui/Button";
 import { useLocale, useT } from "@/i18n/client";
 import { formatClock } from "@/lib/format";
 import { scaleQuantity } from "@/lib/scaling";
+import { voiceLangFor, type VoiceCommand } from "@/lib/voice-commands";
 import { cn } from "@/lib/utils";
 import type { Recipe } from "@/types/recipe";
 
@@ -203,6 +206,57 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
   }, [index, total, finish, goTo, unlockSound]);
   const prev = React.useCallback(() => goTo(index - 1), [goTo, index]);
 
+  /* — hands-free: spoken commands do what the buttons do — */
+  const onVoice = React.useCallback(
+    (command: VoiceCommand) => {
+      if (finished || overviewOpen) return;
+      const step = recipe.steps[index];
+      switch (command) {
+        case "next":
+          return next();
+        case "prev":
+          return prev();
+        case "scrollDown":
+        case "scrollUp":
+          return window.scrollBy({ top: (command === "scrollDown" ? 1 : -1) * Math.round(window.innerHeight * 0.6), behavior: "smooth" });
+        case "video": {
+          // Only clips stored with us can be started; a YouTube or Vimeo frame cannot be controlled from the page.
+          const video = document.querySelector<HTMLVideoElement>("main video");
+          if (!video) return;
+          video.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (video.ended) video.currentTime = 0;
+          void video.play().catch(() => undefined);
+          return;
+        }
+        case "timerStart": {
+          const view = timers.view(step.id);
+          if (!view || view.running) return;
+          unlockSound();
+          setRinging((c) => c.filter((id) => id !== step.id));
+          timers.start(step.id);
+          return;
+        }
+        case "timerStop": {
+          // Stops the ringing too, which is what you want when your hands are full.
+          setRinging((c) => c.filter((id) => id !== step.id));
+          if (timers.view(step.id)?.running) timers.pause(step.id);
+          return;
+        }
+      }
+    },
+    [finished, overviewOpen, recipe.steps, index, next, prev, timers, unlockSound],
+  );
+  const voice = useVoiceCommands(voiceLangFor(locale), onVoice);
+  const [voiceOn, setVoiceOn] = useVoicePreference();
+  const { available: voiceAvailable, start: startVoice, stop: stopVoice } = voice;
+  // On by default while cooking (unless switched off on this device); the microphone closes on the finished screen.
+  const voiceWanted = voiceAvailable && voiceOn && !finished && !locked;
+  React.useEffect(() => {
+    if (!voiceWanted) return;
+    void startVoice();
+    return stopVoice;
+  }, [voiceWanted, startVoice, stopVoice]);
+
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (finished || overviewOpen) return;
@@ -317,6 +371,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
             <span className="ml-2 hidden text-amber-600 sm:inline">· {servings} {t("servings.unit")}</span>
           </p>
           <div className="flex shrink-0 items-center gap-1">
+            {voice.available && <VoiceSwitch on={voiceOn} status={voice.status} onChange={setVoiceOn} />}
             <FullscreenButton className="h-12 w-12" />
             <button
               type="button"
@@ -347,6 +402,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
             runningIds={runningIds}
             onJump={goTo}
           />
+          <VoiceStatusBar status={voice.status} heard={voice.heard} />
         </div>
       </header>
 

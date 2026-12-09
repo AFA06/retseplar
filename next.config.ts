@@ -13,11 +13,14 @@ const storageOrigin = process.env.R2_ENDPOINT?.trim() || (process.env.R2_ACCOUNT
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval' lets the voice recogniser in cooking mode compile its WebAssembly; it does not allow eval().
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
+  "worker-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self' https:",
   "font-src 'self' data:",
+  // Storage also serves the voice model to cooking mode, through a short-lived link.
   `connect-src 'self'${storageOrigin ? ` ${storageOrigin}` : ""}${isDev ? " ws: wss:" : ""}`,
   "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
   "object-src 'none'",
@@ -27,12 +30,23 @@ const csp = [
   ...(isDev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
+/**
+ * The voice recogniser's worker (cooking mode) runs on its own policy: a worker follows the headers of its own
+ * script, not the page's. Its WebAssembly glue builds small call wrappers with new Function(), so it needs
+ * 'unsafe-eval', which the pages never get. It has no DOM, loads nothing but its own WebAssembly, and talks
+ * only to us and to file storage, where the model is.
+ */
+const voiceWorkerCsp = [
+  "default-src 'none'",
+  "script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'",
+  `connect-src 'self'${storageOrigin ? ` ${storageOrigin}` : ""}`,
+].join("; ");
+
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: csp },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-DNS-Prefetch-Control", value: "off" },
@@ -54,6 +68,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Every address but the voice recogniser's files gets the page policy. Two rules setting the same header do
+      // not reliably override each other, so the two policies cover paths that never overlap.
+      { source: "/((?!vosk/).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
+      {
+        source: "/vosk/:file*",
+        headers: [
+          { key: "Content-Security-Policy", value: voiceWorkerCsp },
+          // These files change only with the package version; a day of caching is plenty.
+          { key: "Cache-Control", value: "public, max-age=86400" },
+        ],
+      },
       {
         // Sign-in and recovery pages carry codes and ids in their URLs: never cache them or leak them in a Referer.
         source: "/auth/:path*",
