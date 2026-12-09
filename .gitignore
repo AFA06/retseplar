@@ -20,6 +20,9 @@
 # production
 /build
 
+# voice recogniser files, copied from node_modules on install
+/public/vosk/
+
 # misc
 .DS_Store
 *.pem

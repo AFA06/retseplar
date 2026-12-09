@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "postinstall": "node scripts/copy-vosk-assets.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "make-admin": "tsx scripts/make-admin.ts",
@@ -14,11 +15,13 @@
     "create-user": "tsx scripts/create-user.ts",
     "test-recipes": "tsx scripts/test-recipes.ts",
     "test:media": "tsx --conditions=react-server scripts/test-media.ts",
-    "test:units": "tsx scripts/test-units.ts"
+    "test:units": "tsx scripts/test-units.ts",
+    "voice:models": "tsx --conditions=react-server scripts/voice-models.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1150.0",
     "@aws-sdk/s3-request-presigner": "^3.1150.0",
+    "@lichess-org/vosk-browser": "0.0.3",
     "@neondatabase/serverless": "^1.2.0",
     "@radix-ui/react-dialog": "^1.2.0",
     "@radix-ui/react-dropdown-menu": "^2.1.25",

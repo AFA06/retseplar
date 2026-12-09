@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { estimateNutrition, unmatchedAliasKeys } from "../src/lib/nutrition";
 import { canonicalUnit, parseQuantity, scaleQuantity } from "../src/lib/scaling";
 import { mergeShoppingRows, rowsForPicked, type ShoppingRow } from "../src/lib/shopping";
+import { VOICE_COMMANDS, VOICE_LANGS, VOICE_PHRASES, matchVoiceCommand, normalizeSpeech, voiceGrammar, voiceLangFor } from "../src/lib/voice-commands";
 
 /** Ingredient units and amounts: how cooks write them, how they scale and how they are weighed. Run with: npm run test:units */
 const ok = (text: string) => console.log("  ✓", text);
@@ -185,5 +186,42 @@ assert.deepEqual(show(["lagmon"]), ["Sabzi 2 ta", "Un 300 g", "Yog' 50 ml"]);
 assert.deepEqual(show(["plov", "lagmon"]), show([]));
 assert.deepEqual(show(["gone"]), []);
 ok("shopping list: nothing picked shows everything; one recipe shows only its products; two are added together");
+
+// ── voice control in cooking mode ──
+assert.equal(matchVoiceCommand("uz", "oldinga"), "next");
+assert.equal(matchVoiceCommand("uz", "keyingisi"), "next");
+assert.equal(matchVoiceCommand("uz", "orqaga"), "prev");
+assert.equal(matchVoiceCommand("uz", "oldingisi"), "prev");
+assert.equal(matchVoiceCommand("uz", "video"), "video");
+assert.equal(matchVoiceCommand("uz", "pastga"), "scrollDown");
+assert.equal(matchVoiceCommand("uz", "tepaga"), "scrollUp");
+assert.equal(matchVoiceCommand("uz", "taymer start"), "timerStart");
+assert.equal(matchVoiceCommand("uz", "taymer to‘xtat"), "timerStop");
+assert.equal(matchVoiceCommand("uz", "Oldinga oldinga"), "next");
+assert.equal(matchVoiceCommand("ru", "дальше"), "next");
+assert.equal(matchVoiceCommand("ru", "Назад"), "prev");
+assert.equal(matchVoiceCommand("ru", "таймер стоп"), "timerStop");
+assert.equal(matchVoiceCommand("ru", "вниз"), "scrollDown");
+ok("voice: every command is understood in Uzbek and Russian, in any case and apostrophe");
+
+assert.equal(matchVoiceCommand("uz", "[unk] oldinga"), null);
+assert.equal(matchVoiceCommand("uz", "oldinga [unk]"), null);
+assert.equal(matchVoiceCommand("uz", "oldinga orqaga"), null);
+assert.equal(matchVoiceCommand("uz", "taymer"), null);
+assert.equal(matchVoiceCommand("uz", ""), null);
+assert.equal(matchVoiceCommand("uz", "дальше"), null);
+assert.equal(matchVoiceCommand("ru", "oldinga"), null);
+ok("voice: speech around a command, two different commands, half a command or the other language does nothing");
+
+for (const lang of VOICE_LANGS) {
+  const grammar = JSON.parse(voiceGrammar(lang)) as string[];
+  assert.ok(grammar.includes("[unk]"), lang);
+  // The recogniser knows only the command phrases: nothing else can be written down.
+  assert.deepEqual(new Set(grammar.filter((p) => p !== "[unk]")), new Set(VOICE_COMMANDS.flatMap((c) => VOICE_PHRASES[lang][c].map(normalizeSpeech))));
+  for (const c of VOICE_COMMANDS) assert.ok(VOICE_PHRASES[lang][c].length > 0, `${lang} ${c}`);
+}
+assert.equal(voiceLangFor("uz"), "uz");
+assert.equal(voiceLangFor("en"), null);
+ok("voice: the recogniser's vocabulary is exactly the command phrases plus “[unk]”; only Uzbek and Russian have a model");
 
 console.log("\nAll unit checks passed.");
