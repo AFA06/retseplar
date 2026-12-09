@@ -22,9 +22,10 @@ export function StageRail({ steps, index, coverUrl, runningIds, onJump }: Props)
   const center = ((index + 0.5) / total) * 100;
 
   return (
-    <div className="relative pt-9">
+    // The riding cover photo needs its own row; phones and short screens skip it to keep the bar low.
+    <div className="relative sm:pt-9 short:pt-0">
       <span
-        className="pointer-events-none absolute top-0 z-10 h-8 w-8 -translate-x-1/2 overflow-hidden rounded-full ring-2 ring-amber-700 transition-[left] duration-700 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
+        className="pointer-events-none absolute top-0 z-10 hidden h-8 w-8 sm:block short:hidden -translate-x-1/2 overflow-hidden rounded-full ring-2 ring-amber-700 transition-[left] duration-700 ease-[cubic-bezier(0.3,0.9,0.3,1)]"
         style={{ left: `${center}%` }}
         aria-hidden="true"
       >
@@ -44,7 +45,7 @@ export function StageRail({ steps, index, coverUrl, runningIds, onJump }: Props)
                 onClick={() => onJump(i)}
                 aria-current={current ? "step" : undefined}
                 aria-label={t("cook.jumpTo", { n: i + 1, title: step.title })}
-                className="group flex h-11 w-full flex-col justify-end outline-none"
+                className="group flex h-11 w-full flex-col justify-end outline-none short:h-9"
               >
                 <span
                   className={cn(
@@ -56,9 +57,10 @@ export function StageRail({ steps, index, coverUrl, runningIds, onJump }: Props)
                   {done && total <= 14 && <Check className="h-3 w-3 text-amber-50" strokeWidth={3} aria-hidden="true" />}
                   {ticking && <span className="absolute inset-0 animate-pulse bg-amber-50/30" aria-hidden="true" />}
                 </span>
-                {step.hasTimer && (
-                  <Clock className={cn("mx-auto mt-1 h-3 w-3", current ? "text-amber-700" : done ? "text-sage-600" : "text-amber-500")} aria-hidden="true" />
-                )}
+                {/* Every stage keeps the row for the timer mark, so all the bars sit on one line. */}
+                <span className="mt-1 flex h-3 items-center justify-center">
+                  {step.hasTimer && <Clock className={cn("h-3 w-3", current ? "text-amber-700" : done ? "text-sage-600" : "text-amber-500")} aria-hidden="true" />}
+                </span>
               </button>
             </li>
           );

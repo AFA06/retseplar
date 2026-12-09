@@ -356,8 +356,9 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
   return (
     <div className="flex min-h-dvh flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       {/* top bar */}
-      <header className="sticky top-0 z-30 border-b border-amber-200 bg-amber-50/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-6">
+      {/* On a short screen (a phone on its side) the bar scrolls away with the page, so the stage itself has room. */}
+      <header className="sticky top-0 z-30 border-b border-amber-200 bg-amber-50/95 backdrop-blur-md short:static">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6 short:h-12">
           <Link
             href={`/recipes/${recipe.slug}`}
             className="flex h-12 shrink-0 items-center gap-2 rounded-full px-3 text-base font-medium text-amber-900 transition-colors hover:bg-amber-100"
@@ -366,7 +367,9 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
             <span className="hidden sm:inline">{t("cook.exit")}</span>
             <span className="sr-only sm:hidden">{t("cook.exit")}</span>
           </Link>
-          <p className="min-w-0 flex-1 truncate text-center text-base font-medium text-amber-950 sm:text-lg">
+          {/* A phone has no room for the recipe's name between the buttons; the stage title below says where you are. */}
+          <span className="flex-1 sm:hidden" aria-hidden="true" />
+          <p className="hidden min-w-0 flex-1 truncate text-center text-base font-medium text-amber-950 sm:block sm:text-lg">
             {recipe.title}
             <span className="ml-2 hidden text-amber-600 sm:inline">· {servings} {t("servings.unit")}</span>
           </p>
@@ -394,7 +397,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
           </div>
         </div>
 
-        <div className="mx-auto max-w-6xl px-4 pb-3 sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 pb-2 sm:px-6 sm:pb-3 short:pb-1">
           <StageRail
             steps={recipe.steps.map((s) => ({ id: s.id, title: s.title, hasTimer: !!s.timerSeconds }))}
             index={index}
@@ -444,13 +447,13 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
       <main className="flex-1 overflow-x-clip">
         <div key={index} className={cn(
             direction === "next" ? "stage-next" : "stage-prev",
-            "mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-5 pb-40 pt-8 sm:px-6",
+            "mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-5 pb-40 pt-6 sm:px-6 sm:pt-8 short:gap-y-5 short:pb-28 short:pt-4",
             timer && "lg:grid-cols-[minmax(0,1fr)_minmax(19rem,25rem)]",
           )}>
           {/* what to do */}
           <div className="min-w-0">
             <div className="flex items-end gap-4 sm:gap-6">
-              <span className="stage-number font-serif text-8xl font-medium leading-[0.8] text-clay-400 sm:text-9xl" aria-hidden="true">
+              <span className="stage-number font-serif text-7xl font-medium leading-[0.8] text-clay-400 sm:text-9xl short:text-6xl" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <p className="pb-1 text-base font-semibold uppercase tracking-[0.16em] text-amber-600 sm:text-lg">
@@ -458,7 +461,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
               </p>
             </div>
 
-            <h1 className={cn("mt-6 break-words font-serif font-medium leading-[1.08] text-amber-950", big ? "text-4xl sm:text-5xl lg:text-6xl" : "text-3xl sm:text-4xl lg:text-5xl")}>{step.title}</h1>
+            <h1 className={cn("mt-5 break-words sm:mt-6 short:mt-3 font-serif font-medium leading-[1.08] text-amber-950", big ? "text-4xl sm:text-5xl lg:text-6xl" : "text-3xl sm:text-4xl lg:text-5xl")}>{step.title}</h1>
 
             <StepMedia key={step.id} step={step} autoPlayTimes={2} sizes="(max-width: 1024px) 100vw, 60vw" className="mt-7 w-full max-w-3xl rounded-3xl" />
 
@@ -531,8 +534,8 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
 
       {/* navigation dock */}
       <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-amber-200 bg-amber-50/95 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
-          <p className="mb-2 truncate text-center text-base text-amber-600">
+        <div className="mx-auto max-w-6xl px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 short:pb-[max(0.5rem,env(safe-area-inset-bottom))] short:pt-2">
+          <p className="mb-2 truncate text-center text-sm text-amber-600 sm:text-base short:hidden">
             {nextStep ? t("cook.nextUp", { title: nextStep.title }) : t("cook.lastStage")}
             <span className="ml-3 hidden text-sm text-amber-500 lg:inline">{t("cook.swipeHint")}</span>
           </p>
@@ -544,6 +547,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
               className={cn(
                 "flex shrink-0 items-center justify-center gap-2 rounded-full border-2 border-amber-300 px-6 text-lg font-semibold text-amber-950 transition-[transform,border-color] hover:border-amber-950 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-35",
                 big ? "h-20 w-24 sm:w-40" : "h-16 w-20 sm:w-36",
+                "short:h-12",
               )}
               aria-label={t("common.back")}
             >
@@ -556,6 +560,7 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
               className={cn(
                 "flex flex-1 items-center justify-center gap-3 rounded-full bg-amber-700 text-xl font-semibold text-amber-50 shadow-[0_10px_30px_-10px_rgba(200,109,81,0.8)] transition-[transform,background-color] hover:bg-amber-800 active:scale-[0.98]",
                 big ? "h-20 text-2xl" : "h-16",
+                "short:h-12",
               )}
             >
               {index === total - 1 ? (

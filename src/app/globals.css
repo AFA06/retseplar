@@ -115,17 +115,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-serif), Georgia, serif;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+/* In the base layer, so utilities such as truncate, font-sans or tracking-* on an element still win. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif), Georgia, serif;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
-p {
-  text-wrap: pretty;
-}
+/* Short screens: a phone on its side (on a stand while cooking) has about 390px of height to share. */
+@custom-variant short (@media (max-height: 500px));
 
 ::selection {
   background-color: var(--color-clay-100);
