@@ -96,7 +96,12 @@ async function checkContactChange(kind: ContactKind, formData: FormData): Promis
 
   const value = kind === "phone" ? (parseInternational(parsed.data.value)?.phone ?? null) : normalizeEmail(parsed.data.value);
   if (!value) return { error: kind === "phone" ? t("acct.err.phone") : t("auth.err.email") };
-  if (value === (kind === "phone" ? user.phone : user.email)) return { error: kind === "phone" ? t("acct.err.sameNumber") : t("acct.err.sameEmail") };
+  if (kind === "phone" && value === user.phone) return { error: t("acct.err.sameNumber") };
+  if (kind === "email" && value === user.email) {
+    // Entering the current email again is how an address given at sign-up gets confirmed; once confirmed there is nothing to change.
+    const [row] = await db.select({ verifiedAt: schema.users.emailVerifiedAt }).from(schema.users).where(eq(schema.users.id, user.id)).limit(1);
+    if (row?.verifiedAt) return { error: t("acct.err.sameEmail") };
+  }
 
   if (!(await allow("contact-change", keyedHash("user", user.id), 6, WINDOW.hour))) return { error: t("auth.a.tooMany") };
   const denied = await confirmPassword(user.id, parsed.data.currentPassword);
@@ -105,7 +110,7 @@ async function checkContactChange(kind: ContactKind, formData: FormData): Promis
   const [taken] = await db
     .select({ id: schema.users.id })
     .from(schema.users)
-    .where(kind === "phone" ? eq(schema.users.phone, value) : eq(schema.users.email, value))
+    .where(and(kind === "phone" ? eq(schema.users.phone, value) : eq(schema.users.email, value), ne(schema.users.id, user.id)))
     .limit(1);
   if (taken) return { error: t(CANNOT_USE) };
   return { user, value };
