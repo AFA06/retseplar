@@ -16,6 +16,7 @@
     "test-recipes": "tsx scripts/test-recipes.ts",
     "test:media": "tsx --conditions=react-server scripts/test-media.ts",
     "test:units": "tsx scripts/test-units.ts",
+    "test:memberships": "tsx --conditions=react-server scripts/test-memberships.ts",
     "voice:models": "tsx --conditions=react-server scripts/voice-models.ts"
   },
   "dependencies": {
@@ -34,13 +35,13 @@
     "country-flag-icons": "1.6.20",
     "drizzle-orm": "^0.45.3",
     "lucide-react": "^1.52.0",
-    "next": "16.4.3",
-    "nodemailer": "^10.0.16",
+    "next": "16.4.6",
+    "nodemailer": "^10.6.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
@@ -52,7 +53,7 @@
     "dotenv": "^18.0.6",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
