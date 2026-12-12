@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { BookOpen, Flame, Star } from "lucide-react";
+import { BookOpen, Flame, MessagesSquare, Star } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SocialLinks } from "@/components/creator/SocialLinks";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RatingStars, formatRating } from "@/components/reviews/RatingStars";
 import { ReviewList } from "@/components/reviews/ReviewList";
-import { getT } from "@/i18n/server";
-import { formatNumber } from "@/lib/format";
+import Link from "next/link";
+import { SubscribeBox } from "@/components/subscription/SubscribeBox";
+import { Button } from "@/components/ui/Button";
+import { getLocale, getT } from "@/i18n/server";
+import { formatNumber, formatPrice } from "@/lib/format";
 import { getCurrentUser } from "@/server/auth";
 import { getCreatorForUser } from "@/server/creator";
 import { getCreatorBySlug, getRecipesByCreator } from "@/server/recipes";
 import { getCreatorReviews, getCreatorSummary } from "@/server/reviews";
+import { getSubscriptionView } from "@/server/subscription-view";
 import { getSavedRecipeIds } from "@/server/user-data";
 import { toListItem } from "@/lib/recipe-list";
 
@@ -34,13 +38,14 @@ export default async function CreatorPage({ params }: Props) {
   const creator = await getCreatorBySlug(slug);
   if (!creator) notFound();
 
-  const [user, t] = await Promise.all([getCurrentUser(), getT()]);
-  const [recipes, summary, reviews, savedList, ownCreator] = await Promise.all([
+  const [user, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
+  const [recipes, summary, reviews, savedList, ownCreator, subscription] = await Promise.all([
     getRecipesByCreator(creator.slug),
     getCreatorSummary(creator.id),
     getCreatorReviews(creator.id),
     user ? getSavedRecipeIds(user.id) : [],
     user ? getCreatorForUser(user.id) : null,
+    getSubscriptionView(user, creator.id, t, locale),
   ]);
   const savedIds = new Set(savedList);
   const { rating } = summary;
@@ -76,6 +81,9 @@ export default async function CreatorPage({ params }: Props) {
               <div className="mt-6">
                 <SocialLinks links={creator.socialLinks} canEdit={ownCreator?.id === creator.id} />
               </div>
+              <Button asChild variant="outline" size="lg" className="mt-6">
+                <Link href={`/community/${creator.slug}`}><MessagesSquare className="h-4 w-4" aria-hidden="true" />{t("nav.community")}</Link>
+              </Button>
             </div>
           </div>
 
@@ -95,6 +103,11 @@ export default async function CreatorPage({ params }: Props) {
             ))}
           </dl>
         </header>
+        {ownCreator?.id !== creator.id && (
+          <div className="mt-10 max-w-3xl empty:hidden">
+            <SubscribeBox creatorId={creator.id} creatorName={creator.name} priceText={creator.subscriptionPrice ? formatPrice(creator.subscriptionPrice, "UZS", t) : null} isLoggedIn={!!user} returnTo={`/creators/${creator.slug}`} mine={subscription} />
+          </div>
+        )}
       </Container>
 
       <Container size="xl" className="mt-16 lg:mt-24">

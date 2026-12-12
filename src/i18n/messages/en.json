@@ -453,7 +453,8 @@
       },
       "switch": "Voice control"
     },
-    "youCooked": "You cooked this."
+    "youCooked": "You cooked this.",
+    "shareResult": "Share your result in the community"
   },
   "cookbook": {
     "confirmDelete": "Delete this book? The recipes themselves stay.",
@@ -754,7 +755,8 @@
     "videoBig": "The video is too large (up to {mb} MB)",
     "videoLimit": "You've reached the limit of uploaded videos.",
     "videoType": "Only video files (MP4, MOV, WebM) can be uploaded.",
-    "videoUrl": "The video link must be a YouTube or Vimeo link, or an .mp4 file over https://"
+    "videoUrl": "The video link must be a YouTube or Vimeo link, or an .mp4 file over https://",
+    "servings": "Enter the number of servings, 1 to 100"
   },
   "error": {
     "retry": "Try again",
@@ -823,7 +825,9 @@
     "titleLead": "What shall we",
     "viewRecipe": "View recipe",
     "whyEyebrow": "Why Retseplar",
-    "whyTitle": "Even when your hands are busy, the next step is right in front of you."
+    "whyTitle": "Even when your hands are busy, the next step is right in front of you.",
+    "creators": "Creators",
+    "creatorsNote": "Find a cook you love and join their community."
   },
   "legal": {
     "agree": {
@@ -870,7 +874,8 @@
     "shopping": "Shopping list",
     "signup": "Sign up",
     "skip": "Skip to main content",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "community": "Community"
   },
   "notFound": {
     "cta": "Go to recipes",
@@ -1261,7 +1266,8 @@
       "promotions": "Promotions",
       "reviews": "Reviews",
       "sales": "Sales",
-      "sections": "Studio sections"
+      "sections": "Studio sections",
+      "members": "Members"
     },
     "net": "Your share",
     "noCover": "No cover",
@@ -1376,5 +1382,144 @@
     "title": "Admin panel",
     "note": "Administrators only.",
     "wrong": "Incorrect email or password."
+  },
+  "sub": {
+    "title": "Monthly membership",
+    "with": "{name} membership",
+    "perMonth": "{price} / month",
+    "benefit": {
+      "recipes": "Every premium recipe at no extra cost",
+      "community": "A private community for questions, talk and results",
+      "challenges": "Cooking challenges to take part in"
+    },
+    "activeUntil": "Membership active until {date}",
+    "until": "until {date}",
+    "waiting": "Waiting for {name} to confirm your payment.",
+    "signIn": "Sign in to join",
+    "join": "Join via Telegram",
+    "renew": "Renew for another month",
+    "hint": "You pay {name} directly. It lasts one month, never renews by itself, and nothing is charged automatically.",
+    "orJoin": "Or unlock every premium recipe with {name}’s membership: {price} / month",
+    "mine": "My memberships",
+    "err": {
+      "unavailable": "This creator’s membership isn’t available right now.",
+      "own": "This is your own page.",
+      "early": "Your membership is still active. You can renew in its last 7 days.",
+      "tooMany": "You have too many open requests. Finish or cancel one first.",
+      "price": "The price must be between 19,000 and 49,000 so‘m."
+    },
+    "studio": {
+      "desc": "Set your monthly price and confirm payments. Each confirmation gives one month of access.",
+      "members": "Active members",
+      "income": "Membership income, 30 days",
+      "settings": "Membership settings",
+      "settingsNote": "Months already paid for stay valid if you switch this off or change the price.",
+      "enable": "Offer a monthly membership",
+      "price": "Monthly price, so‘m",
+      "range": "From {min} to {max} so‘m"
+    }
+  },
+  "comm": {
+    "kind": {
+      "discussion": "Discussion",
+      "question": "Question",
+      "result": "Result",
+      "announcement": "Announcement",
+      "challenge": "Challenge"
+    },
+    "intro": "Every creator has a private community: ask questions, show what you cooked, join challenges.",
+    "of": "{name}’s community",
+    "mine": "My communities",
+    "yours": "Yours",
+    "joined": "Joined",
+    "latest": "Latest posts",
+    "byCreator": "By creator",
+    "all": "All",
+    "empty": "No posts yet. Be the first!",
+    "discover": "Discover communities",
+    "noneToJoin": "No other communities to join yet.",
+    "private": {
+      "one": "This community is private. Only members can see its {count} post.",
+      "other": "This community is private. Only members can see its {count} posts."
+    },
+    "notOpen": "{name} hasn’t opened memberships yet.",
+    "members": {
+      "one": "{count} member",
+      "other": "{count} members"
+    },
+    "posts": {
+      "one": "{count} post",
+      "other": "{count} posts"
+    },
+    "comments": {
+      "one": "{count} comment",
+      "other": "{count} comments"
+    },
+    "entries": {
+      "one": "{count} entry",
+      "other": "{count} entries"
+    },
+    "like": {
+      "other": "Like, {count}"
+    },
+    "entriesTitle": "Entries",
+    "closed": "Entries are closed",
+    "until": "until {date}",
+    "winner": "Winner",
+    "pickWinner": "Pick as winner",
+    "unpickWinner": "Remove winner",
+    "author": "Creator",
+    "delete": "Delete",
+    "deleteSure": "Yes, delete",
+    "keep": "Cancel",
+    "commentLabel": "Write a comment",
+    "send": "Send",
+    "start": "Ask a question, share a result or start a discussion…",
+    "enter": "Take part: add your entry",
+    "kindLabel": "Post type",
+    "titleLabel": "Title",
+    "bodyLabel": "Tell us more (optional)",
+    "recipe": "Recipe (optional)",
+    "days": "Days it runs",
+    "photo": "Photo",
+    "removePhoto": "Remove photo",
+    "publish": "Post",
+    "newer": "← Newer",
+    "older": "Older →",
+    "err": {
+      "title": "The title must be 3–140 characters",
+      "long": "The text is too long",
+      "comment": "A comment must be 1–2000 characters",
+      "bad": "Something isn’t right. Refresh the page and try again.",
+      "members": "You don’t have access to do this.",
+      "closed": "This challenge is no longer taking entries."
+    }
+  },
+  "imp": {
+    "title": "Create a recipe from a video",
+    "text": "AI reads the ingredients, steps and timings from your video and fills in the form below, replacing anything already in it. You check it and publish it yourself.",
+    "link": "YouTube link",
+    "go": "Fill in",
+    "upload": "Upload a video",
+    "note": "A public YouTube video or a file up to {mb} MB. The video is sent to Google Gemini for processing.",
+    "uploading": "Uploading: {pct}%",
+    "reading": "Reading the video. This can take a few minutes; keep this page open.",
+    "cancel": "Cancel",
+    "reviewTitle": "Check before you publish",
+    "reviewText": "AI filled in this form and can be wrong. Check amounts, times and temperatures, and add a cover photo.",
+    "check": {
+      "servings": "The video doesn’t say how many servings it makes.",
+      "times": "Preparation or cooking time is missing.",
+      "kind": "Check the difficulty and category.",
+      "amounts": "No amount given for: {list}"
+    },
+    "err": {
+      "off": "Video import isn’t switched on yet.",
+      "link": "Enter a YouTube link or upload a video.",
+      "limit": "Today’s import limit is used up. Try again tomorrow.",
+      "noRecipe": "We couldn’t find a recipe in this video.",
+      "unreadable": "We couldn’t read this video. Check that it’s public, or upload the file.",
+      "busy": "We couldn’t read the video right now. Try again in a little while."
+    }
   }
 }

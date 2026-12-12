@@ -14,6 +14,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -162,6 +163,8 @@ export const creators = pgTable(
     /** Where buyers of this creator's premium recipes are sent (t.me/<username>). Set by an admin only. */
     telegramUsername: text("telegram_username"),
     socialLinks: jsonb("social_links").$type<Record<string, string>>().notNull().default({}),
+    /** Monthly price of the creator's membership in so'm. Empty = memberships are off. */
+    subscriptionPrice: integer("subscription_price"),
     isFoundingCreator: boolean("is_founding_creator").notNull().default(false),
     isFeatured: boolean("is_featured").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -509,6 +512,94 @@ export const purchaseEvents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("purchase_events_purchase_idx").on(t.purchaseId)],
+);
+
+/**
+ * One paid (or requested) month of a creator's membership. Like a recipe order it starts `pending` and only the
+ * creator's confirmation makes it `paid`. It gives access while `ends_at` is ahead; renewing adds another row.
+ */
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    creatorId: uuid("creator_id").notNull().references(() => creators.id, { onDelete: "cascade" }),
+    /** Short public code such as SB-7K4Q2P that ties the Telegram chat to this request. */
+    orderCode: text("order_code").notNull(),
+    amount: integer("amount").notNull(),
+    currency: text("currency").notNull().default("UZS"),
+    status: purchaseStatusEnum("status").notNull().default("pending"),
+    /** When an unpaid request closes. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    confirmedBy: uuid("confirmed_by").references(() => users.id, { onDelete: "set null" }),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** Why the creator took access back. */
+    revokeReason: text("revoke_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("subscriptions_order_code_idx").on(t.orderCode),
+    index("subscriptions_access_idx").on(t.userId, t.creatorId, t.status, t.endsAt),
+    index("subscriptions_creator_idx").on(t.creatorId, t.status),
+    uniqueIndex("subscriptions_pending_idx").on(t.userId, t.creatorId).where(sql`${t.status} = 'pending'`),
+  ],
+);
+
+export const communityPostKindEnum = pgEnum("community_post_kind", ["discussion", "question", "result", "announcement", "challenge"]);
+
+/** A post in one creator's private community. An entry to a challenge is a `result` that points at the challenge. */
+export const communityPosts = pgTable(
+  "community_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    creatorId: uuid("creator_id").notNull().references(() => creators.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    kind: communityPostKindEnum("kind").notNull().default("discussion"),
+    title: text("title").notNull(),
+    body: text("body").notNull().default(""),
+    recipeId: uuid("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+    challengeId: uuid("challenge_id").references((): AnyPgColumn => communityPosts.id, { onDelete: "cascade" }),
+    /** Challenges only: when entries close. */
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    isWinner: boolean("is_winner").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("community_posts_feed_idx").on(t.creatorId, t.createdAt), index("community_posts_challenge_idx").on(t.challengeId)],
+);
+
+/** A post's photo, kept apart so listing posts never loads image data. Served only to members. */
+export const communityPhotos = pgTable(
+  "community_photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id").notNull().references(() => communityPosts.id, { onDelete: "cascade" }),
+    /** Base64-encoded JPEG, resized in the browser before upload. */
+    data: text("data").notNull(),
+  },
+  (t) => [uniqueIndex("community_photos_post_idx").on(t.postId)],
+);
+
+export const communityComments = pgTable(
+  "community_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id").notNull().references(() => communityPosts.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("community_comments_post_idx").on(t.postId, t.createdAt)],
+);
+
+export const communityLikes = pgTable(
+  "community_likes",
+  {
+    postId: uuid("post_id").notNull().references(() => communityPosts.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
 );
 
 export const analyticsEvents = pgTable(

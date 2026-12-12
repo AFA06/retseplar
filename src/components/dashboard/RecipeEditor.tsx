@@ -144,6 +144,8 @@ interface RecipeEditorProps {
   basePath: string;
   /** The side column with the live card and checklist; the admin panel is too narrow for it. */
   sidebar?: boolean;
+  /** Filled in by AI: it can be kept as a draft, and only the publish button itself publishes it. */
+  imported?: boolean;
 }
 
 const MAX_GALLERY = 5;
@@ -173,7 +175,7 @@ function Section({ n, title, note, children }: { n: number; title: string; note?
   );
 }
 
-export function RecipeEditor({ initial, save, basePath, sidebar = true }: RecipeEditorProps) {
+export function RecipeEditor({ initial, save, basePath, sidebar = true, imported = false }: RecipeEditorProps) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
@@ -279,7 +281,7 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true }: Recipe
       className={cn("grid items-start gap-8", sidebar && "xl:grid-cols-[minmax(0,1fr)_21rem]")}
       onSubmit={(e) => {
         e.preventDefault();
-        submit(!v.id || v.status === "published");
+        submit((!v.id && !imported) || v.status === "published");
       }}
     >
       <div className="min-w-0 space-y-6">
@@ -658,7 +660,7 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true }: Recipe
               {v.status === "published" ? t("common.save") : t("ed.publish")}
             </Button>
             {/* A new recipe goes straight out; drafts are only for taking a recipe down or finishing an old draft. */}
-            {v.id && (
+            {(v.id || imported) && (
               <Button type="button" variant="outline" size="lg" loading={pending} disabled={uploads > 0} onClick={() => submit(false)}>
                 {v.status === "published" ? t("ed.toDraft") : t("ed.saveDraft")}
               </Button>

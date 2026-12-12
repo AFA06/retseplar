@@ -22,7 +22,7 @@ export interface OrderView {
   expiresText: string | null;
 }
 
-function openTelegram(link: string) {
+export function openTelegram(link: string) {
   // A new tab keeps this page (and its order status) open; if the browser blocks it, leave the page instead.
   // "noopener" as a window feature makes window.open return null even when the tab opened, which used to
   // send this page to Telegram as well. Open normally, then cut the link back to us.

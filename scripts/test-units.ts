@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { estimateNutrition, unmatchedAliasKeys } from "../src/lib/nutrition";
+import { toImportedRecipe, youtubeId } from "../src/lib/recipe-import";
+import { isSubscriptionPrice } from "../src/lib/subscription";
+import { parseVideoUrl } from "../src/lib/video";
 import { canonicalUnit, parseQuantity, scaleQuantity } from "../src/lib/scaling";
 import { mergeShoppingRows, rowsForPicked, type ShoppingRow } from "../src/lib/shopping";
 import { VOICE_COMMANDS, VOICE_LANGS, VOICE_PHRASES, matchVoiceCommand, normalizeSpeech, voiceGrammar, voiceLangFor } from "../src/lib/voice-commands";
@@ -223,5 +226,32 @@ for (const lang of VOICE_LANGS) {
 assert.equal(voiceLangFor("uz"), "uz");
 assert.equal(voiceLangFor("en"), null);
 ok("voice: the recogniser's vocabulary is exactly the command phrases plus “[unk]”; only Uzbek and Russian have a model");
+
+// ── memberships ──
+assert.deepEqual([18_999, 19_000, 29_500.5, 49_000, 49_001, NaN].map(isSubscriptionPrice), [false, true, false, true, false, false]);
+ok("memberships: only whole prices from 19 000 to 49 000 are accepted");
+
+// ── recipes read from a video ──
+assert.equal(youtubeId("https://www.youtube.com/shorts/9hE5-98ZeCg"), "9hE5-98ZeCg");
+assert.equal(youtubeId("https://vimeo.com/123"), null);
+assert.equal(youtubeId("https://evil.example/watch?v=9hE5-98ZeCg"), null);
+assert.deepEqual(parseVideoUrl("https://youtu.be/9hE5-98ZeCg?t=83"), { kind: "youtube", embedUrl: "https://www.youtube-nocookie.com/embed/9hE5-98ZeCg?start=83" });
+assert.deepEqual(parseVideoUrl("https://youtu.be/9hE5-98ZeCg?t=1%22x"), { kind: "youtube", embedUrl: "https://www.youtube-nocookie.com/embed/9hE5-98ZeCg" });
+const answer = {
+  isRecipe: true, title: "Osh", description: null, servings: null, prepMinutes: 20, cookMinutes: 90, difficulty: "hard", category: "main",
+  ingredients: [{ name: "Guruch", quantity: "1", unit: "kg" }, { name: " ", quantity: "2", unit: "g" }, { name: "Zira", quantity: null, unit: null }],
+  steps: [{ title: "Damlash", instruction: "Zira soling", timerMinutes: 25, temperatureCelsius: 9999, startSeconds: 83, ingredientNumbers: [3, 2, 1, 7] }],
+  uncertain: ["Olov darajasi aytilmagan"],
+};
+const read = toImportedRecipe(answer, "https://youtu.be/9hE5-98ZeCg")!;
+assert.equal(read.recipe.servings, "");
+assert.equal(read.recipe.ingredients[1].quantity, "");
+assert.equal(read.recipe.steps[0].temperatureCelsius, "");
+assert.equal(read.recipe.steps[0].ingredientPositions, "1, 2");
+assert.equal(read.recipe.steps[0].videoUrl, "https://youtu.be/9hE5-98ZeCg?t=83");
+assert.deepEqual(read.review, [{ key: "imp.check.servings" }, { key: "imp.check.amounts", vars: { list: "Zira" } }, { text: "Olov darajasi aytilmagan" }]);
+assert.equal(toImportedRecipe({ ...answer, isRecipe: false }, ""), null);
+assert.equal(toImportedRecipe("nonsense", ""), null);
+ok("video import: unknown values stay empty and are listed for review, never filled in");
 
 console.log("\nAll unit checks passed.");

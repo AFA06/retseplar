@@ -14,6 +14,7 @@ import { getCookingHistory, getSavedRecipes } from "@/server/user-data";
 import { getLocale, getT } from "@/i18n/server";
 import { formatDate } from "@/lib/format";
 import { formatPhone } from "@/lib/profile";
+import { listMySubscriptions } from "@/server/subscriptions";
 import { listMyOrders } from "@/server/orders";
 import { formatPrice } from "@/lib/format";
 import { toListItem } from "@/lib/recipe-list";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 export default async function AccountPage() {
   const [user, t, locale] = await Promise.all([getCurrentUser(), getT(), getLocale()]);
   if (!user) redirect("/auth/login?next=/account");
-  const [saved, history, cookbooks, orders] = await Promise.all([getSavedRecipes(user.id), getCookingHistory(user.id), getCookbooks(user.id), listMyOrders(user.id)]);
+  const [saved, history, cookbooks, orders, subscriptions] = await Promise.all([getSavedRecipes(user.id), getCookingHistory(user.id), getCookbooks(user.id), listMyOrders(user.id), listMySubscriptions(user.id)]);
 
   return (
     <SiteShell>
@@ -40,6 +41,23 @@ export default async function AccountPage() {
             <Link href="/account/settings"><Settings className="h-4 w-4" aria-hidden="true" />{t("account.editProfile")}</Link>
           </Button>
         </header>
+
+        {subscriptions.length > 0 && (
+          <section className="mt-12" aria-labelledby="subscriptions-heading">
+            <h2 id="subscriptions-heading" className="text-2xl font-serif text-amber-950">{t("sub.mine")}</h2>
+            <ul className="mt-4 divide-y divide-amber-200 rounded-2xl border border-amber-200 bg-amber-100">
+              {subscriptions.map((s) => (
+                <li key={s.creatorId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                  <Link href={`/creators/${s.slug}`} className="min-w-0">
+                    <span className="block truncate font-medium text-amber-950">{s.name}</span>
+                    <span className="text-sm text-amber-600">{t("sub.activeUntil", { date: formatDate(s.endsAt, locale) })}</span>
+                  </Link>
+                  <Link href={`/community/${s.slug}`} className="font-medium text-amber-700 hover:underline">{t("nav.community")}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {orders.length > 0 && (
           <section className="mt-12" aria-labelledby="orders-heading">

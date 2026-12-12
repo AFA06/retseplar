@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
-import { EMPTY_RECIPE, RecipeEditor } from "@/components/dashboard/RecipeEditor";
+import { NewRecipe } from "@/components/dashboard/NewRecipe";
 import { Avatar, EmptyState, PageHeader, Panel } from "@/components/admin/ui";
 import { getT } from "@/i18n/server";
+import { importConfigured } from "@/server/recipe-import";
 import { getCreatorAdmin, listCreatorsAdmin, requireAdminPage } from "@/server/admin";
 import { adminSaveRecipe } from "../../actions";
 
@@ -50,7 +51,7 @@ export default async function AdminNewRecipePage({ searchParams }: { searchParam
         description={t("adm.publishedUnder", { name: creator.name })}
       />
       <Panel className="max-w-4xl">
-        <RecipeEditor initial={EMPTY_RECIPE} save={adminSaveRecipe.bind(null, creator.id)} basePath="/admin/recipes" sidebar={false} />
+        <NewRecipe save={adminSaveRecipe.bind(null, creator.id)} basePath="/admin/recipes" sidebar={false} canImport={importConfigured()} />
       </Panel>
     </>
   );

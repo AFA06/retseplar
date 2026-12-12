@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { RecipeEditor, EMPTY_RECIPE } from "@/components/dashboard/RecipeEditor";
+import { NewRecipe } from "@/components/dashboard/NewRecipe";
 import { getT } from "@/i18n/server";
+import { importConfigured } from "@/server/recipe-import";
 import { getCurrentCreator } from "@/server/creator";
 import { saveRecipe } from "../../actions";
 
@@ -15,7 +16,7 @@ export default async function NewRecipePage() {
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl sm:text-4xl font-serif font-medium text-amber-950 mb-8">{t("ed.newRecipe")}</h1>
-      <RecipeEditor initial={EMPTY_RECIPE} save={saveRecipe} basePath="/dashboard/recipes" />
+      <NewRecipe save={saveRecipe} basePath="/dashboard/recipes" canImport={importConfigured()} />
     </div>
   );
 }

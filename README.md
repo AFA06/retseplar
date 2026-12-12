@@ -29,6 +29,11 @@ content have no simple way to sell a proper, written recipe.
   **no commission**, and payment is unlocked by a secure order code (see below).
 - **Promo codes** (percent off, fixed amount or free), plus sales, orders, reviews and stats dashboards.
 
+- **Monthly memberships** (19 000–49 000 so'm, set by the creator): every premium recipe plus a private
+  **community** with posts, comments, photos and cooking challenges. Paid and confirmed like recipe orders.
+- **Recipe from a video**: Gemini reads a YouTube link or an uploaded clip into the recipe editor. The creator
+  checks and publishes it; nothing is published automatically.
+
 **For the team**
 - An admin panel for users, creators, recipes, purchases and analytics, behind a secret sign-in address.
 

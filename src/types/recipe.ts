@@ -42,6 +42,8 @@ export interface RecipeCreator {
   avatarUrl?: string;
   bio?: string;
   isFoundingCreator: boolean;
+  /** Monthly membership price in so'm; missing when memberships are off or the creator cannot be paid yet. */
+  subscriptionPrice?: number;
   socialLinks: SocialLinks;
 }
 

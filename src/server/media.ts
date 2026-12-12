@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNull, lt, sum } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { MEDIA_RULES, fileUrl, maxMegabytes, sniffMedia, storedType, type MediaKind } from "@/lib/media";
-import { hasPurchased } from "@/server/access";
+import { hasPaidAccess } from "@/server/access";
 import type { ObjectStorage } from "@/server/storage";
 
 /** Who is asking. Always taken from the session, never from the request. */
@@ -137,7 +137,7 @@ export async function discardUpload(storage: ObjectStorage, actor: Actor, id: st
  * May this visitor see the file? Decided here from the database, for every request:
  *   - whoever uploaded it, the recipe's creator and admins always may;
  *   - everyone may once it sits on a published recipe that is free, or on a step its creator opened;
- *   - a premium step's file needs a paid purchase.
+ *   - a premium step's file needs a paid purchase or a running membership.
  * Returns where the file is, or null (the caller answers "not found" either way, so nothing leaks).
  */
 export async function authorizeView(actor: Actor | null, id: string): Promise<{ objectKey: string } | null> {
@@ -148,6 +148,7 @@ export async function authorizeView(actor: Actor | null, id: string): Promise<{ 
       recipeId: schema.recipes.id,
       recipeStatus: schema.recipes.status,
       isPremium: schema.recipes.isPremium,
+      creatorId: schema.creators.id,
       creatorUserId: schema.creators.userId,
       stepIsFree: schema.recipeSteps.isFree,
     })
@@ -163,7 +164,7 @@ export async function authorizeView(actor: Actor | null, id: string): Promise<{ 
   if (actor && (actor.role === "admin" || actor.id === row.ownerId || actor.id === row.creatorUserId)) return allowed;
   if (!row.recipeId || row.recipeStatus !== "published") return null;
   if (!row.isPremium || row.stepIsFree) return allowed;
-  if (actor && (await hasPurchased(actor.id, row.recipeId))) return allowed;
+  if (actor && row.creatorId && (await hasPaidAccess(actor.id, row.recipeId, row.creatorId))) return allowed;
   return null;
 }
 

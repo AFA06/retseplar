@@ -28,7 +28,7 @@ export const LEGAL = {
   /** true while the text below is a demo; the pages show a notice. */
   isDraft: false,
   /** Shown to readers as the last-updated date. Format: YYYY-MM-DD. */
-  updatedAt: "2026-10-21",
+  updatedAt: "2026-12-13",
   company: BRAND_NAME,
   contactEmail: "retseplar@gmail.com",
 } as const;
@@ -72,6 +72,7 @@ const TERMS_UZ: LegalDoc = {
         "Muallif to‘lovni tasdiqlagach, retsept hisobingizda ochiladi.",
         "To‘lov va pulni qaytarish masalalari xaridor va muallif o‘rtasida hal qilinadi. Muammo bo‘lsa, buyurtma kodi bilan bizga yozing — hal qilishga yordam beramiz.",
         "Narxlar o‘zgarishi mumkin; o‘zgarish avval ochilgan retseptlarga ta’sir qilmaydi.",
+        "Ijodkorga oylik obuna ham xuddi shunday, uning Telegram chatida to‘lanadi. U tasdiqlangan kundan bir oy amal qiladi, avtomatik uzaymaydi va shu davrda ijodkorning barcha premium retseptlari va yopiq hamjamiyatini ochadi. Alohida sotib olingan retseptlar obuna tugagach ham ochiq qoladi.",
       ] },
     ] },
     { id: "ijodkorlar", title: "6. Ijodkorlar", body: [
@@ -139,6 +140,7 @@ const TERMS_RU: LegalDoc = {
         "После того как автор подтвердит оплату, рецепт откроется в вашем аккаунте.",
         "Вопросы оплаты и возврата решаются между покупателем и автором. Если возникла проблема, напишите нам с кодом заказа — мы поможем разобраться.",
         "Цены могут меняться; изменение не затрагивает уже открытые рецепты.",
+        "Подписка на автора оплачивается так же, в его чате Telegram. Она действует месяц с момента подтверждения, не продлевается автоматически и на это время открывает все премиум-рецепты автора и его закрытое сообщество. Рецепты, купленные отдельно, остаются открытыми и после её окончания.",
       ] },
     ] },
     { id: "ijodkorlar", title: "6. Авторы", body: [
@@ -206,6 +208,7 @@ const TERMS_EN: LegalDoc = {
         "Once the author confirms the payment, the recipe opens in your account.",
         "Payment and refund questions are settled between the buyer and the author. If something goes wrong, write to us with the order code and we will help sort it out.",
         "Prices may change; a change does not affect recipes you have already opened.",
+        "A monthly membership of a creator is paid the same way, in their Telegram chat. It lasts one month from confirmation, does not renew automatically, and opens all of that creator’s premium recipes and their private community while it runs. Recipes bought individually stay open after it ends.",
       ] },
     ] },
     { id: "ijodkorlar", title: "6. Creators", body: [
@@ -273,6 +276,7 @@ const TERMS_KZ: LegalDoc = {
         "Автор төлемді растағаннан кейін рецепт аккаунтыңызда ашылады.",
         "Төлем мен қайтару мәселелері сатып алушы мен автор арасында шешіледі. Мәселе туындаса, тапсырыс кодымен бізге жазыңыз — шешуге көмектесеміз.",
         "Бағалар өзгеруі мүмкін; өзгеріс бұрын ашылған рецепттерге әсер етпейді.",
+        "Авторға айлық жазылым да дәл осылай, оның Telegram чатында төленеді. Ол расталған күннен бастап бір ай жарамды, автоматты түрде ұзармайды және осы уақытта автордың барлық премиум рецепттері мен жабық қауымдастығын ашады. Жеке сатып алынған рецепттер ол аяқталғаннан кейін де ашық қалады.",
       ] },
     ] },
     { id: "ijodkorlar", title: "6. Авторлар", body: [
@@ -338,6 +342,7 @@ const PRIVACY_UZ: LegalDoc = {
         "Retsept muallifi — siz uning premium retseptini sotib olganingizda: buyurtma kodi, narx va (rozilik bersangiz) ismingiz va telefon raqamingiz. Xabarni Telegram orqali o‘zingiz yuborasiz, shuning uchun unga Telegram qoidalari ham tatbiq etiladi.",
         "Email yetkazib beruvchi — kodlarni yuborish uchun.",
         "Hosting, ma’lumotlar bazasi va fayl saqlash provayderlari — sayt, ma’lumotlar, rasm va videolarni saqlash uchun.",
+        "Google (Gemini) — faqat ijodkor videodan retsept yaratish funksiyasidan foydalanganda: u tanlagan video qayta ishlash uchun yuboriladi.",
       ] },
       "Bu xizmat ko‘rsatuvchilar ma’lumotlarni faqat bizning topshirig‘imiz bilan qayta ishlaydi. Qonun talab qilgan hollarda vakolatli davlat organlariga ma’lumot berilishi mumkin.",
     ] },
@@ -390,6 +395,7 @@ const PRIVACY_RU: LegalDoc = {
         "Автору рецепта — когда вы покупаете его премиум-рецепт: код заказа, цена и (если вы согласны) ваши имя и телефон. Сообщение через Telegram отправляете вы сами, поэтому к нему применяются и правила Telegram.",
         "Поставщику email-рассылки — для отправки кодов.",
         "Поставщикам хостинга, базы данных и хранения файлов — для хранения сайта, данных, фото и видео.",
+        "Google (Gemini) — только когда автор создаёт рецепт из видео: выбранное им видео отправляется на обработку.",
       ] },
       "Эти поставщики обрабатывают данные только по нашему поручению. В случаях, предусмотренных законом, данные могут быть переданы уполномоченным государственным органам.",
     ] },
@@ -442,6 +448,7 @@ const PRIVACY_EN: LegalDoc = {
         "The recipe's author, when you buy their premium recipe: the order code, price and (if you agree) your name and phone number. You send the message through Telegram yourself, so Telegram's rules also apply to it.",
         "Our email delivery provider, to send codes.",
         "Hosting, database and file storage providers, to store the site, data, photos and videos.",
+        "Google (Gemini), only when a creator uses the create-from-video feature: the video they choose is sent for processing.",
       ] },
       "These providers process data only on our instructions. Where the law requires it, data may be disclosed to competent public authorities.",
     ] },
@@ -494,6 +501,7 @@ const PRIVACY_KZ: LegalDoc = {
         "Рецепт авторына — оның премиум рецептін сатып алғанда: тапсырыс коды, бағасы және (келісім берсеңіз) атыңыз бен телефоныңыз. Хабарламаны Telegram арқылы өзіңіз жібересіз, сондықтан оған Telegram ережелері де қолданылады.",
         "Email жеткізушіге — кодтарды жіберу үшін.",
         "Хостинг, деректер қоры және файл сақтау провайдерлеріне — сайтты, деректерді, суреттер мен бейнелерді сақтау үшін.",
+        "Google (Gemini) — тек автор бейнеден рецепт жасағанда: ол таңдаған бейне өңдеуге жіберіледі.",
       ] },
       "Бұл провайдерлер деректерді тек біздің тапсырмамызбен өңдейді. Заң талап еткен жағдайларда деректер құзыретті мемлекеттік органдарға берілуі мүмкін.",
     ] },

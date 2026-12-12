@@ -23,7 +23,7 @@ export const recipeInputSchema = z
     coverUrl: z.string().trim().regex(IMAGE_URL, "err.coverUrl").max(1000),
     videoUrl: z.string().trim().max(500).refine((v) => v === "" || (parseVideoUrl(v) !== null && !FILE_URL.test(v)), "err.videoUrl"),
     galleryUrls: z.array(z.string().trim().regex(IMAGE_URL, "err.imgUrl").max(1000)).max(MAX_GALLERY_PHOTOS, "err.maxGallery"),
-    servings: z.coerce.number().int().min(1).max(100),
+    servings: z.coerce.number().int().min(1, "err.servings").max(100, "err.servings"),
     prepTimeMinutes: z.coerce.number().int().min(0).max(2880),
     cookTimeMinutes: z.coerce.number().int().min(0).max(2880),
     difficulty: z.enum(["easy", "medium", "hard"]),

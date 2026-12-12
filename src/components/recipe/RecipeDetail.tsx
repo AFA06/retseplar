@@ -267,6 +267,13 @@ export async function RecipeDetail({ recipe, isLoggedIn, isSaved, moreRecipes, s
                         />
                       </div>
                     )}
+                    {creator.subscriptionPrice && (
+                      <p className="mt-4 text-[0.95rem] text-amber-900">
+                        <Link href={`/creators/${creator.slug}`} className="font-semibold text-amber-800 underline underline-offset-4">
+                          {t("sub.orJoin", { name: creator.name, price: formatPrice(creator.subscriptionPrice, "UZS", t) })}
+                        </Link>
+                      </p>
+                    )}
                     {openCount > 0 && (
                       <a href="#steps-heading" className="mt-4 inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-amber-700 underline underline-offset-4 hover:text-amber-800">
                         {t("detail.readFree")}

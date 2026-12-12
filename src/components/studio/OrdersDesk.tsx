@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { decideOrder, revokeAccess, searchOrders, type FoundOrder } from "@/app/orders/actions";
+import { decideOrder, revokeAccess, searchOrders, type DecisionResult, type FoundOrder } from "@/app/orders/actions";
 import { Button } from "@/components/ui/Button";
 import { useLocale, useT } from "@/i18n/client";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -16,8 +16,18 @@ export interface DeskOrder extends FoundOrder {
 
 const inputClass = "h-12 w-full rounded-xl border border-amber-300 bg-amber-50 px-4 text-amber-950 placeholder:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700";
 
+interface DeskProps {
+  pending: DeskOrder[];
+  granted: DeskOrder[];
+  /** Memberships use the same desk with their own codes and actions. */
+  codePrefix?: "DM" | "SB";
+  search?: typeof searchOrders;
+  decide?: (id: string, decision: "grant" | "reject") => Promise<DecisionResult>;
+  revoke?: (id: string, reason: string) => Promise<DecisionResult>;
+}
+
 /** The creator's order desk: find a buyer, check the payment, grant access. Only this creator's own orders are ever loaded. */
-export function OrdersDesk({ pending, granted }: { pending: DeskOrder[]; granted: DeskOrder[] }) {
+export function OrdersDesk({ pending, granted, codePrefix = "DM", search = searchOrders, decide = decideOrder, revoke = revokeAccess }: DeskProps) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
@@ -36,7 +46,7 @@ export function OrdersDesk({ pending, granted }: { pending: DeskOrder[]; granted
     e.preventDefault();
     setSearching(true);
     setSearchError(null);
-    const result = await searchOrders(query);
+    const result = await search(query);
     setSearching(false);
     if (result.error) setSearchError(result.error);
     setFound(result.items.map((o) => ({ ...o, amountText: formatPrice(o.amount, o.currency, t), whenText: formatDate(new Date(o.confirmedAt ?? o.createdAt), locale) })));
@@ -47,7 +57,7 @@ export function OrdersDesk({ pending, granted }: { pending: DeskOrder[]; granted
       <form onSubmit={runSearch} role="search" className="rounded-2xl border border-amber-200 bg-amber-100 p-5">
         <label htmlFor="order-q" className="text-sm font-medium text-amber-950">{t("studio.ord.search.label")}</label>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
-          <input id="order-q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="DM-7K4Q2P · +998 90 123 45 67" maxLength={40} autoComplete="off" className={inputClass} aria-describedby="order-q-help" />
+          <input id="order-q" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`${codePrefix}-7K4Q2P · +998 90 123 45 67`} maxLength={40} autoComplete="off" className={inputClass} aria-describedby="order-q-help" />
           <Button type="submit" size="lg" loading={searching} className="shrink-0"><Search className="h-4 w-4" aria-hidden="true" />{t("studio.ord.search.button")}</Button>
         </div>
         <p id="order-q-help" className="mt-2 text-sm text-amber-600">{t("studio.ord.search.help")}</p>
@@ -102,7 +112,7 @@ export function OrdersDesk({ pending, granted }: { pending: DeskOrder[]; granted
 
         <section aria-live="polite" className="min-w-0">
           {order ? (
-            <OrderPanel key={order.id} order={order} onDone={() => { setSelected(null); setFound(null); router.refresh(); }} />
+            <OrderPanel key={order.id} order={order} decide={decide} revoke={revoke} onDone={() => { setSelected(null); setFound(null); router.refresh(); }} />
           ) : (
             <p className="rounded-2xl border border-dashed border-amber-300 px-5 py-12 text-center text-amber-600">{t("studio.ord.pick")}</p>
           )}
@@ -118,7 +128,7 @@ function StatusPill({ status }: { status: string }) {
   return <span className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-semibold", paid ? "bg-sage-100 text-sage-700" : "bg-clay-100 text-amber-800")}>{t(paid ? "order.status.paid" : "order.status.pending")}</span>;
 }
 
-function OrderPanel({ order, onDone }: { order: DeskOrder; onDone: () => void }) {
+function OrderPanel({ order, decide, revoke, onDone }: { order: DeskOrder; onDone: () => void } & Required<Pick<DeskProps, "decide" | "revoke">>) {
   const t = useT();
   const [checks, setChecks] = React.useState([false, false, false]);
   const [armed, setArmed] = React.useState(false);
@@ -176,13 +186,13 @@ function OrderPanel({ order, onDone }: { order: DeskOrder; onDone: () => void })
               <p className="font-medium text-amber-950">{t("studio.ord.confirmGrant", { recipe: order.recipeTitle, name: order.buyerName })}</p>
               <div className="flex flex-wrap gap-3">
                 <Button size="lg" variant="outline" onClick={() => setArmed(false)}>{t("studio.ord.back")}</Button>
-                <Button size="lg" loading={busy} onClick={() => run(() => decideOrder(order.id, "grant"))}>{t("studio.ord.confirmYes")}</Button>
+                <Button size="lg" loading={busy} onClick={() => run(() => decide(order.id, "grant"))}>{t("studio.ord.confirmYes")}</Button>
               </div>
             </div>
           ) : (
             <div className="flex flex-wrap gap-3">
               <Button size="lg" disabled={!ready} onClick={() => setArmed(true)}>{t("studio.ord.grant")}</Button>
-              <Button size="lg" variant="outline" loading={busy} onClick={() => run(() => decideOrder(order.id, "reject"))}>{t("studio.ord.reject")}</Button>
+              <Button size="lg" variant="outline" loading={busy} onClick={() => run(() => decide(order.id, "reject"))}>{t("studio.ord.reject")}</Button>
             </div>
           )}
         </>
@@ -192,7 +202,7 @@ function OrderPanel({ order, onDone }: { order: DeskOrder; onDone: () => void })
           <input id="revoke-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} className={inputClass} />
           <div className="flex flex-wrap gap-3">
             <Button size="lg" variant="outline" onClick={() => setRevoking(false)}>{t("studio.ord.back")}</Button>
-            <Button size="lg" variant="destructive" loading={busy} onClick={() => run(() => revokeAccess(order.id, reason))}>{t("studio.ord.revokeConfirm")}</Button>
+            <Button size="lg" variant="destructive" loading={busy} onClick={() => run(() => revoke(order.id, reason))}>{t("studio.ord.revokeConfirm")}</Button>
           </div>
         </div>
       ) : (

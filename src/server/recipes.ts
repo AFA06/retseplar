@@ -17,6 +17,7 @@ function toCreator(c: CreatorRow): RecipeCreator {
     avatarUrl: c.avatarUrl ?? undefined,
     bio: c.bio ?? undefined,
     isFoundingCreator: c.isFoundingCreator,
+    subscriptionPrice: (c.telegramUsername && c.subscriptionPrice) || undefined,
     socialLinks: cleanSocialLinks(c.socialLinks),
   };
 }

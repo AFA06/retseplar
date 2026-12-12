@@ -30,9 +30,10 @@ export const NAVIGATION_LINKS = {
   public: [
     { label: "nav.home", href: "/" },
     { label: "nav.recipes", href: PLATFORM_CONFIG.urls.recipes },
+    { label: "nav.community", href: "/community" },
   ],
   footer: {
-    product: [{ label: "nav.recipes", href: PLATFORM_CONFIG.urls.recipes }],
+    product: [{ label: "nav.recipes", href: PLATFORM_CONFIG.urls.recipes }, { label: "nav.community", href: "/community" }],
     legal: [
       { label: "nav.terms", href: "/terms" },
       { label: "nav.privacy", href: "/privacy" },

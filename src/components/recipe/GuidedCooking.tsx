@@ -77,7 +77,7 @@ function Confetti() {
 
 /* ───────────── the cooking screen ───────────── */
 
-export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe: Recipe; /** Premium and not bought: show the paywall instead of cooking. */ locked: boolean; isLoggedIn: boolean; servings: number }) {
+export function GuidedCooking({ recipe, locked, isLoggedIn, servings, shareHref }: { recipe: Recipe; /** Where a member shares the finished dish; null for everyone else. */ shareHref: string | null; /** Premium and not bought: show the paywall instead of cooking. */ locked: boolean; isLoggedIn: boolean; servings: number }) {
   const t = useT();
   const locale = useLocale();
   const factor = servings / recipe.servings;
@@ -332,6 +332,11 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings }: { recipe
           )}
 
           <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            {shareHref && (
+              <Button size="xl" variant="secondary" asChild>
+                <Link href={shareHref}>{t("cook.shareResult")}</Link>
+              </Button>
+            )}
             <Button size="xl" asChild>
               <Link href="/">{t("cook.toHome")}</Link>
             </Button>

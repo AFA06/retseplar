@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, BookOpen, ChartColumn, ClipboardCheck, ExternalLink, LayoutDashboard, Menu, Plus, Star, UserRound, Wallet, X } from "lucide-react";
+import { BadgePercent, BookOpen, ChartColumn, ClipboardCheck, ExternalLink, LayoutDashboard, Menu, Plus, Star, UserRound, UsersRound, Wallet, X } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/dashboard/recipes", label: "nav.recipes", icon: BookOpen },
   { href: "/dashboard/stats", label: "adm.nav.stats", icon: ChartColumn },
   { href: "/dashboard/orders", label: "studio.nav.orders", icon: ClipboardCheck },
+  { href: "/dashboard/members", label: "studio.nav.members", icon: UsersRound },
   { href: "/dashboard/promotions", label: "studio.nav.promotions", icon: BadgePercent },
   { href: "/dashboard/sales", label: "studio.nav.sales", icon: Wallet },
   { href: "/dashboard/reviews", label: "studio.nav.reviews", icon: Star },

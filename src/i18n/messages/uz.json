@@ -451,7 +451,8 @@
       },
       "switch": "Ovozli boshqaruv"
     },
-    "youCooked": "Siz buni pishirdingiz."
+    "youCooked": "Siz buni pishirdingiz.",
+    "shareResult": "Natijani hamjamiyatda ulashish"
   },
   "cookbook": {
     "confirmDelete": "Kitob o‘chirilsinmi? Retseptlarning o‘zi qoladi.",
@@ -746,7 +747,8 @@
     "videoBig": "Video juda katta ({mb} MB gacha)",
     "videoLimit": "Yuklangan videolar chegarasiga yetdingiz.",
     "videoType": "Faqat video fayli yuklanadi (MP4, MOV, WebM).",
-    "videoUrl": "Video havolasi YouTube, Vimeo yoki https:// bilan boshlanadigan .mp4 fayl bo‘lishi kerak"
+    "videoUrl": "Video havolasi YouTube, Vimeo yoki https:// bilan boshlanadigan .mp4 fayl bo‘lishi kerak",
+    "servings": "Porsiyalar soni 1 dan 100 gacha bo‘lsin"
   },
   "error": {
     "retry": "Qayta urinish",
@@ -815,7 +817,9 @@
     "titleLead": "Bugun nima",
     "viewRecipe": "Retseptni ko‘rish",
     "whyEyebrow": "Nima uchun Retseplar",
-    "whyTitle": "Qo‘lingiz band bo‘lganda ham keyingi qadam ko‘z oldingizda."
+    "whyTitle": "Qo‘lingiz band bo‘lganda ham keyingi qadam ko‘z oldingizda.",
+    "creators": "Ijodkorlar",
+    "creatorsNote": "Sevimli oshpazingizni toping va uning hamjamiyatiga qo‘shiling."
   },
   "legal": {
     "agree": {
@@ -862,7 +866,8 @@
     "shopping": "Xaridlar",
     "signup": "Ro‘yxatdan o‘tish",
     "skip": "Asosiy tarkibga o‘tish",
-    "terms": "Foydalanish shartlari"
+    "terms": "Foydalanish shartlari",
+    "community": "Hamjamiyat"
   },
   "notFound": {
     "cta": "Retseptlarga o‘tish",
@@ -1247,7 +1252,8 @@
       "promotions": "Aksiyalar",
       "reviews": "Fikrlar",
       "sales": "Sotuvlar",
-      "sections": "Studiya bo‘limlari"
+      "sections": "Studiya bo‘limlari",
+      "members": "Obunachilar"
     },
     "net": "Sizning ulushingiz",
     "noCover": "Muqova yo‘q",
@@ -1362,5 +1368,139 @@
     "title": "Boshqaruv paneli",
     "note": "Faqat administratorlar uchun.",
     "wrong": "Email yoki parol noto‘g‘ri."
+  },
+  "sub": {
+    "title": "Oylik obuna",
+    "with": "{name} obunasi",
+    "perMonth": "{price} / oy",
+    "benefit": {
+      "recipes": "Barcha premium retseptlar, qo‘shimcha to‘lovsiz",
+      "community": "Yopiq hamjamiyat: savollar, suhbatlar va natijalar",
+      "challenges": "Pazandalik chellenjlarida qatnashish"
+    },
+    "activeUntil": "Obuna {date} gacha faol",
+    "until": "{date} gacha",
+    "waiting": "{name} to‘lovingizni tasdiqlashi kutilmoqda.",
+    "signIn": "Obuna uchun kiring",
+    "join": "Telegram orqali obuna bo‘lish",
+    "renew": "Yana bir oyga uzaytirish",
+    "hint": "To‘lov to‘g‘ridan-to‘g‘ri {name} kartasiga. Bir oy amal qiladi, o‘zi uzaymaydi va pul avtomatik yechilmaydi.",
+    "orJoin": "Yoki {name} obunasi bilan barcha premium retseptlarni oching: {price} / oy",
+    "mine": "Obunalarim",
+    "err": {
+      "unavailable": "Hozircha bu ijodkorga obuna bo‘lib bo‘lmaydi.",
+      "own": "Bu sizning o‘z sahifangiz.",
+      "early": "Obunangiz hali faol. Tugashiga 7 kun qolganda uzaytirishingiz mumkin.",
+      "tooMany": "Ochiq so‘rovlar juda ko‘p. Avval birini yakunlang yoki bekor qiling.",
+      "price": "Narx 19 000 dan 49 000 so‘mgacha bo‘lishi kerak."
+    },
+    "studio": {
+      "desc": "Oylik obuna narxini belgilang va to‘lovlarni tasdiqlang. Har bir tasdiq bir oyga ruxsat beradi.",
+      "members": "Faol obunachilar",
+      "income": "30 kunlik obuna daromadi",
+      "settings": "Obuna sozlamalari",
+      "settingsNote": "O‘chirsangiz yoki narxni o‘zgartirsangiz, to‘langan oylar saqlanadi.",
+      "enable": "Oylik obunani yoqish",
+      "price": "Oylik narx, so‘m",
+      "range": "{min} dan {max} so‘mgacha"
+    }
+  },
+  "comm": {
+    "kind": {
+      "discussion": "Suhbat",
+      "question": "Savol",
+      "result": "Natija",
+      "announcement": "E’lon",
+      "challenge": "Chellenj"
+    },
+    "intro": "Har bir ijodkorning o‘z yopiq hamjamiyati bor: savol bering, natijangizni ko‘rsating, chellenjlarda qatnashing.",
+    "of": "{name} hamjamiyati",
+    "mine": "Mening hamjamiyatlarim",
+    "yours": "Sizniki",
+    "joined": "A’zosiz",
+    "latest": "So‘nggi postlar",
+    "byCreator": "Ijodkor bo‘yicha",
+    "all": "Hammasi",
+    "empty": "Hozircha post yo‘q. Birinchi bo‘lib yozing!",
+    "discover": "Hamjamiyatlarni kashf eting",
+    "noneToJoin": "Hozircha qo‘shilish uchun boshqa hamjamiyat yo‘q.",
+    "private": {
+      "other": "Bu yopiq hamjamiyat. Undagi {count} ta postni faqat obunachilar ko‘radi."
+    },
+    "notOpen": "{name} hali obunani yoqmagan.",
+    "members": {
+      "other": "{count} ta obunachi"
+    },
+    "posts": {
+      "other": "{count} ta post"
+    },
+    "comments": {
+      "other": "{count} ta izoh"
+    },
+    "entries": {
+      "other": "{count} ta ish"
+    },
+    "like": {
+      "other": "Yoqdi, {count}"
+    },
+    "entriesTitle": "Ishtirokchilar ishlari",
+    "closed": "Qabul yakunlangan",
+    "until": "{date} gacha",
+    "winner": "G‘olib",
+    "pickWinner": "G‘olib deb belgilash",
+    "unpickWinner": "G‘oliblikni bekor qilish",
+    "author": "Ijodkor",
+    "delete": "O‘chirish",
+    "deleteSure": "Ha, o‘chirilsin",
+    "keep": "Bekor qilish",
+    "commentLabel": "Izoh yozing",
+    "send": "Yuborish",
+    "start": "Savol bering, natijangizni ulashing yoki suhbat boshlang…",
+    "enter": "Chellenjda qatnashish: ishingizni qo‘shing",
+    "kindLabel": "Post turi",
+    "titleLabel": "Sarlavha",
+    "bodyLabel": "Batafsil yozing (ixtiyoriy)",
+    "recipe": "Retsept (ixtiyoriy)",
+    "days": "Necha kun davom etadi",
+    "photo": "Rasm",
+    "removePhoto": "Rasmni olib tashlash",
+    "publish": "Joylash",
+    "newer": "← Yangiroq",
+    "older": "Eskiroq →",
+    "err": {
+      "title": "Sarlavha 3–140 belgidan iborat bo‘lsin",
+      "long": "Matn juda uzun",
+      "comment": "Izoh 1–2000 belgidan iborat bo‘lsin",
+      "bad": "Nimadir noto‘g‘ri. Sahifani yangilab, qayta urinib ko‘ring.",
+      "members": "Buning uchun ruxsatingiz yo‘q.",
+      "closed": "Bu chellenjga ish qabul qilish yakunlangan."
+    }
+  },
+  "imp": {
+    "title": "Videodan retsept yaratish",
+    "text": "Sun’iy intellekt videongizdan ingredientlar, qadamlar va vaqtlarni o‘qib, quyidagi formani to‘ldiradi. Formaga yozganlaringiz almashtiriladi. Tekshirib, o‘zingiz nashr qilasiz.",
+    "link": "YouTube havolasi",
+    "go": "To‘ldirish",
+    "upload": "Video yuklash",
+    "note": "Ochiq YouTube videosi yoki {mb} MB gacha fayl. Video qayta ishlash uchun Google Gemini’ga yuboriladi.",
+    "uploading": "Yuklanmoqda: {pct}%",
+    "reading": "Video o‘qilmoqda. Bu bir necha daqiqa olishi mumkin, sahifani yopmang.",
+    "cancel": "Bekor qilish",
+    "reviewTitle": "Nashr qilishdan oldin tekshiring",
+    "reviewText": "Formani sun’iy intellekt to‘ldirdi va u xato qilishi mumkin. Miqdor, vaqt va haroratlarni tekshiring, muqova rasmini qo‘shing.",
+    "check": {
+      "servings": "Porsiyalar soni videoda aytilmagan.",
+      "times": "Tayyorlash yoki pishirish vaqti to‘liq aytilmagan.",
+      "kind": "Qiyinlik darajasi va toifani tekshiring.",
+      "amounts": "Miqdori aytilmagan: {list}"
+    },
+    "err": {
+      "off": "Videodan import hozircha yoqilmagan.",
+      "link": "YouTube havolasini kiriting yoki video yuklang.",
+      "limit": "Bugungi import limiti tugadi. Ertaga urinib ko‘ring.",
+      "noRecipe": "Bu videoda retsept topilmadi.",
+      "unreadable": "Videoni o‘qib bo‘lmadi. U ochiq ekanini tekshiring yoki fayl yuklang.",
+      "busy": "Hozir videoni o‘qib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."
+    }
   }
 }

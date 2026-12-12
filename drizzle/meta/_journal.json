@@ -127,6 +127,13 @@
       "when": 1792135490416,
       "tag": "0017_promos",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797103807076,
+      "tag": "0018_memberships_and_community",
+      "breakpoints": true
     }
   ]
 }

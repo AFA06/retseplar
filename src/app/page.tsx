@@ -1,3 +1,5 @@
+import { CreatorTile } from "@/components/community/CreatorTile";
+import { SectionHeading } from "@/components/home/sections";
 import { Container } from "@/components/ui/Container";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { SearchBar } from "@/components/home/SearchBar";
@@ -5,7 +7,7 @@ import { CategoryRail, ContinueCooking, HowItCooks, LatestRecipes, LeadRecipe } 
 import { getT } from "@/i18n/server";
 import type { TFunction } from "@/i18n/core";
 import { getCurrentUser } from "@/server/auth";
-import { listPublishedRecipes } from "@/server/recipes";
+import { listCreatorShowcase, listPublishedRecipes } from "@/server/recipes";
 import { getActiveCooking, getSavedRecipeIds } from "@/server/user-data";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +22,9 @@ function greeting(t: TFunction): string {
 
 export default async function HomePage() {
   const [user, t] = await Promise.all([getCurrentUser(), getT()]);
-  const [recipes, savedList, activeCooking] = await Promise.all([
+  const [recipes, creators, savedList, activeCooking] = await Promise.all([
     listPublishedRecipes(),
+    listCreatorShowcase(),
     user ? getSavedRecipeIds(user.id) : [],
     user ? getActiveCooking(user.id) : null,
   ]);
@@ -60,6 +63,17 @@ export default async function HomePage() {
         </div>
         {lead && <LeadRecipe recipe={lead} isLoggedIn={!!user} saved={savedIds.has(lead.id)} />}
       </Container>
+
+      {creators.some((c) => c.recipeCount > 0) && (
+        <Container size="xl" className="border-t border-amber-200 py-16 lg:py-24">
+          <SectionHeading id="creators-heading" title={t("home.creators")} note={t("home.creatorsNote")} href="/community" linkLabel={t("nav.community")} />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {creators.filter((c) => c.recipeCount > 0).slice(0, 6).map((c) => (
+              <CreatorTile key={c.id} href={`/creators/${c.slug}`} name={c.name} bio={c.bio} avatarUrl={c.avatarUrl} price={c.subscriptionPrice} facts={`${c.recipeCount} ${t("recipes.countNoun", { count: c.recipeCount })}`} />
+            ))}
+          </div>
+        </Container>
+      )}
 
       {rest.length > 0 && (
         <Container size="xl" className="border-t border-amber-200 py-16 lg:py-24">
