@@ -28,10 +28,10 @@ export async function StudioRecipeCard({ recipe: r }: { recipe: StudioRecipe }) 
   const published = r.status === "published";
   return (
     <li className="flex flex-col overflow-hidden rounded-[1.5rem] border border-amber-200 bg-amber-100/40">
-      <Link href={`/dashboard/recipes/${r.id}`} className="group relative block aspect-[16/10] bg-amber-200">
+      <Link href={`/dashboard/recipes/${r.id}`} className="group relative block aspect-[16/10] shrink-0 overflow-hidden bg-amber-200">
         {r.coverUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- creator's own cover, any host
-          <img src={r.coverUrl} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+          <img src={r.coverUrl} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
         ) : (
           <span className="flex h-full items-center justify-center text-sm text-amber-500">{t("studio.noCover")}</span>
         )}
