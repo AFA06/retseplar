@@ -14,7 +14,7 @@ import { persistRecipe } from "@/server/recipe-write";
 import { getStorage } from "@/server/storage";
 import { normalizeEmail } from "@/lib/auth-rules";
 import { TELEGRAM_PATTERN, normalizeTelegram } from "@/server/orders";
-import { recipeInputSchema, slugify, type RecipeInput } from "@/lib/recipe-schema";
+import { IMAGE_URL, recipeInputSchema, slugify, type RecipeInput } from "@/lib/recipe-schema";
 
 export interface FormState {
   error?: string;
@@ -98,7 +98,7 @@ const creatorSchema = z.object({
     .string()
     .trim()
     .max(1000)
-    .refine((v) => v === "" || /^https?:\/\//i.test(v), "err.imgUrl"),
+    .refine((v) => v === "" || (/^https?:\/\//i.test(v) || IMAGE_URL.test(v)), "err.imgUrl"),
   /** Where buyers of this creator's premium recipes are sent. Empty = not selling yet. */
   telegramUsername: z
     .string()

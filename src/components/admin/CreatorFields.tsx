@@ -31,7 +31,7 @@ export async function CreatorFields({ values = {}, slugOptional = false }: { val
         <TextArea id="bio" name="bio" rows={3} maxLength={500} defaultValue={values.bio ?? ""} />
       </Field>
       <Field label={t("profile.avatarUrl")} htmlFor="avatarUrl" hint={t("adm.f.avatarHint")}>
-        <TextInput id="avatarUrl" name="avatarUrl" type="url" maxLength={1000} defaultValue={values.avatarUrl ?? ""} />
+        <TextInput id="avatarUrl" name="avatarUrl" type="text" inputMode="url" maxLength={1000} defaultValue={values.avatarUrl ?? ""} />
       </Field>
       <Field label={t("adm.f.telegram")} htmlFor="telegramUsername" hint={t("adm.f.telegramHint")}>
         <TextInput id="telegramUsername" name="telegramUsername" maxLength={60} placeholder="@username" autoComplete="off" spellCheck={false} defaultValue={values.telegramUsername ? `@${values.telegramUsername}` : ""} />

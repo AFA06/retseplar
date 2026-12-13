@@ -947,7 +947,6 @@
   },
   "profile": {
     "add": "Qo‘shish",
-    "avatarUrl": "Profil rasmi havolasi",
     "badLink": "Bu {label} profili havolasiga o‘xshamaydi. Havolani yoki foydalanuvchi nomini kiriting.",
     "basics": "Asosiy ma’lumotlar",
     "bioOptional": "Qisqacha tanishtiruv (ixtiyoriy)",
@@ -956,7 +955,6 @@
     "intro": "Tanishtiruv",
     "introPlaceholder": "Qanday taomlar pishirasiz? Tajribangiz haqida qisqacha.",
     "linkLabel": "{label} profilingiz havolasi",
-    "noUpload": "Rasm yuklash hozircha mavjud emas — rasm havolasini kiriting.",
     "removeAccount": "{label} hisobini olib tashlash",
     "saveProfile": "Profilni saqlash",
     "saved": "Profil saqlandi.",
@@ -965,7 +963,9 @@
     "socials": "Ijtimoiy tarmoqlar",
     "socialsNote": "Qo‘shilgan hisoblar ommaviy profilingizda, tanishtiruv ostida ko‘rinadi.",
     "telegram": "Telegram foydalanuvchi nomi",
-    "telegramHint": "Masalan: @aziza_oshxona. Xaridorlar t.me/nom orqali sizga yo‘naltiriladi. Bo‘sh bo‘lsa, premium retseptlarni sotib bo‘lmaydi."
+    "telegramHint": "Masalan: @aziza_oshxona. Xaridorlar t.me/nom orqali sizga yo‘naltiriladi. Bo‘sh bo‘lsa, premium retseptlarni sotib bo‘lmaydi.",
+    "photo": "Profil rasmi",
+    "avatarUrl": "Profil rasmi havolasi"
   },
   "promo": {
     "allRecipes": "Barcha premium retseptlarim",

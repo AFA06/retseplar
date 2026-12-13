@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BookOpen, Flame, MessagesSquare, Star } from "lucide-react";
+import { Avatar } from "@/components/community/Avatar";
 import { Container } from "@/components/ui/Container";
 import { SocialLinks } from "@/components/creator/SocialLinks";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
@@ -67,13 +67,7 @@ export default async function CreatorPage({ params }: Props) {
       <Container size="xl" className="pt-10 lg:pt-16">
         <header className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
-            {creator.avatarUrl ? (
-              <Image src={creator.avatarUrl} alt="" width={160} height={160} priority className="h-28 w-28 shrink-0 rounded-full object-cover sm:h-40 sm:w-40" />
-            ) : (
-              <span className="flex h-28 w-28 shrink-0 items-center justify-center rounded-full bg-sage-100 font-serif text-5xl text-sage-700 sm:h-40 sm:w-40" aria-hidden="true">
-                {creator.name.slice(0, 1).toUpperCase()}
-              </span>
-            )}
+            <Avatar name={creator.name} src={creator.avatarUrl} size={160} priority className="h-28 w-28 font-serif text-5xl sm:h-40 sm:w-40" />
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-700">{creator.isFoundingCreator ? t("creator.foundingCreator") : t("creator.creator")}</p>
               <h1 className="mt-3 text-[2.6rem] font-medium leading-[1.04] text-amber-950 break-words sm:text-6xl">{creator.name}</h1>

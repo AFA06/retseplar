@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Avatar } from "@/components/community/Avatar";
 import { getT } from "@/i18n/server";
 import { formatPrice } from "@/lib/format";
 
@@ -21,11 +21,7 @@ export async function CreatorTile({ href, name, bio, avatarUrl, price, facts, ba
   const t = await getT();
   return (
     <Link href={href} className="group flex h-full gap-4 rounded-[1.75rem] border border-amber-200 bg-amber-100/60 p-5 transition-colors hover:border-amber-400 sm:p-6">
-      {avatarUrl ? (
-        <Image src={avatarUrl} alt="" width={72} height={72} className="h-[4.5rem] w-[4.5rem] shrink-0 rounded-full object-cover" />
-      ) : (
-        <span className="flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center rounded-full bg-sage-100 font-serif text-3xl text-sage-700" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-      )}
+      <Avatar name={name} src={avatarUrl} size={72} className="h-[4.5rem] w-[4.5rem] font-serif text-3xl" />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-serif text-xl font-medium text-amber-950 group-hover:text-amber-700">{name}</span>

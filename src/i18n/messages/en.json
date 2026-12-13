@@ -955,7 +955,6 @@
   },
   "profile": {
     "add": "Add",
-    "avatarUrl": "Profile photo link",
     "badLink": "This doesn't look like a {label} profile link. Enter the link or username.",
     "basics": "Basic information",
     "bioOptional": "Short intro (optional)",
@@ -964,7 +963,6 @@
     "intro": "Introduction",
     "introPlaceholder": "What do you cook? A few words about your experience.",
     "linkLabel": "Link to your {label} profile",
-    "noUpload": "Photo upload isn't available yet — enter a link to the photo.",
     "removeAccount": "Remove the {label} account",
     "saveProfile": "Save profile",
     "saved": "Profile saved.",
@@ -973,7 +971,9 @@
     "socials": "Social networks",
     "socialsNote": "Added accounts appear on your public profile, under the introduction.",
     "telegram": "Telegram username",
-    "telegramHint": "For example: @aziza_kitchen. Buyers are sent to you at t.me/name. If it is empty, your premium recipes can’t be bought."
+    "telegramHint": "For example: @aziza_kitchen. Buyers are sent to you at t.me/name. If it is empty, your premium recipes can’t be bought.",
+    "photo": "Profile photo",
+    "avatarUrl": "Profile photo link"
   },
   "promo": {
     "allRecipes": "All my premium recipes",

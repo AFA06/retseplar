@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { SocialIcon } from "@/components/creator/SocialIcon";
+import { ImageUploader } from "@/components/dashboard/ImageUploader";
 import { updateCreatorProfile } from "@/app/dashboard/actions";
 import { useT } from "@/i18n/client";
 import { SOCIAL_PLATFORMS, normalizeSocialUrl, type SocialLinks, type SocialPlatform } from "@/lib/social";
@@ -68,9 +69,10 @@ export function CreatorProfileEditor({ initial }: Props) {
           <p className="mt-1 text-xs text-amber-600">{bio.length} / 500</p>
         </div>
         <div>
-          <label htmlFor="avatar" className={label}>{t("profile.avatarUrl")}</label>
-          <input id="avatar" type="url" maxLength={1000} value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://…" className={field} />
-          <p className="mt-1 text-xs text-amber-600">{t("profile.noUpload")}</p>
+          <p className={label}>{t("profile.photo")}</p>
+          <div className="mt-1.5 w-40">
+            <ImageUploader value={avatarUrl} onChange={setAvatarUrl} compact shape="square" label={t("profile.photo")} />
+          </div>
         </div>
       </section>
 

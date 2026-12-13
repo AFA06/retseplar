@@ -8,7 +8,7 @@ import { getT } from "@/i18n/server";
 import { getCurrentCreator } from "@/server/creator";
 import { listRecipeMedia, removeAssets } from "@/server/media";
 import { persistRecipe } from "@/server/recipe-write";
-import { recipeInputSchema, type RecipeInput } from "@/lib/recipe-schema";
+import { IMAGE_URL, recipeInputSchema, type RecipeInput } from "@/lib/recipe-schema";
 import { cleanSocialLinks } from "@/lib/social";
 import { TELEGRAM_PATTERN, normalizeTelegram } from "@/server/orders";
 import { getStorage } from "@/server/storage";
@@ -103,7 +103,7 @@ const creatorProfileSchema = z.object({
     .string()
     .trim()
     .max(1000)
-    .refine((v) => v === "" || /^https?:\/\//i.test(v), "err.imgUrl"),
+    .refine((v) => v === "" || (/^https?:\/\//i.test(v) || IMAGE_URL.test(v)), "err.imgUrl"),
   // Buyers of premium recipes are sent to this Telegram chat, so it is what turns the Buy button on.
   telegramUsername: z
     .string()

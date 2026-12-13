@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BadgePercent, BookOpen, ChartColumn, ClipboardCheck, ExternalLink, LayoutDashboard, Menu, MessagesSquare, Plus, Star, UserRound, UsersRound, Wallet, X } from "lucide-react";
+import { Avatar } from "@/components/community/Avatar";
 import { useT } from "@/i18n/client";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -107,14 +108,7 @@ export function StudioShell({ name, avatarUrl, publicHref, communityHref, logout
           {t("studio.backToSite")}
         </Link>
         <div className="mt-2 flex items-center gap-3 rounded-md bg-white/5 px-3 py-3">
-          {avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- creator's own avatar, any host
-            <img src={avatarUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
-          ) : (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-300 font-serif text-base font-semibold text-amber-950" aria-hidden="true">
-              {name.slice(0, 1).toUpperCase()}
-            </span>
-          )}
+          <Avatar name={name} src={avatarUrl} />
           <p className="min-w-0 flex-1 truncate text-sm font-medium text-white">{name}</p>
         </div>
         <div className="mt-1">{logout}</div>

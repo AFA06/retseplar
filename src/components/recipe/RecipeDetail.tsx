@@ -1,6 +1,6 @@
 import { Fragment } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { Avatar } from "@/components/community/Avatar";
 import { NutritionFacts } from "@/components/recipe/NutritionFacts";
 import { StepMedia } from "@/components/recipe/StepMedia";
 import { ArrowRight, ChefHat, Clock, Flame, Lock, Thermometer, Users, UsersRound } from "lucide-react";
@@ -200,13 +200,7 @@ export async function RecipeDetail({ recipe, isLoggedIn, isSaved, moreRecipes, s
               )}
 
               <Link href={`/creators/${creator.slug}`} className="group mt-7 flex w-fit items-center gap-3">
-                {creator.avatarUrl ? (
-                  <Image src={creator.avatarUrl} alt="" width={48} height={48} className="h-12 w-12 rounded-full object-cover" />
-                ) : (
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-sage-100 font-serif text-xl text-sage-700" aria-hidden="true">
-                    {creator.name.slice(0, 1).toUpperCase()}
-                  </span>
-                )}
+                <Avatar name={creator.name} src={creator.avatarUrl} size={48} className="h-12 w-12 text-lg" />
                 <span>
                   <span className="block text-xs uppercase tracking-wider text-amber-600">{t("detail.author")}</span>
                   <span className="block font-medium text-amber-950 group-hover:text-amber-700 group-hover:underline">{creator.name}</span>

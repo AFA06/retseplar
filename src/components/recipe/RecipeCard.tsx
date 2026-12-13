@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChefHat, Clock, Star, Users } from "lucide-react";
+import { Avatar } from "@/components/community/Avatar";
 import { CaloriesBadge } from "@/components/recipe/NutritionFacts";
 import { BookmarkButton } from "@/components/recipe/BookmarkButton";
 import { useT } from "@/i18n/client";
@@ -93,13 +94,7 @@ export function RecipeCard({ recipe, isLoggedIn = false, saved = false, shape = 
         </h3>
 
         <p className="mt-2.5 flex items-center gap-2.5 text-[0.95rem] text-amber-900">
-          {creator.avatarUrl ? (
-            <Image src={creator.avatarUrl} alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-          ) : (
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sage-100 font-serif text-sm text-sage-700" aria-hidden="true">
-              {creator.name.slice(0, 1).toUpperCase()}
-            </span>
-          )}
+          <Avatar name={creator.name} src={creator.avatarUrl} size={28} className="h-7 w-7 text-xs" />
           <span className="truncate">{creator.name}</span>
         </p>
 
