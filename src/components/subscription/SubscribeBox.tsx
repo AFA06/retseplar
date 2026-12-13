@@ -57,7 +57,7 @@ export function SubscribeBox({ creatorId, creatorName, priceText, isLoggedIn, re
   };
 
   return (
-    <section aria-labelledby="membership-title" className="rounded-[1.75rem] border border-amber-700/50 bg-clay-100/50 p-6 sm:p-8">
+    <section id="membership" aria-labelledby="membership-title" className="scroll-mt-24 rounded-[1.75rem] border border-amber-700/50 bg-clay-100/50 p-6 sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="membership-title" className="text-2xl font-medium text-amber-950 sm:text-3xl">{t("sub.with", { name: creatorName })}</h2>
         {priceText && !active && <p className="font-serif text-2xl font-medium text-amber-800">{t("sub.perMonth", { price: priceText })}</p>}

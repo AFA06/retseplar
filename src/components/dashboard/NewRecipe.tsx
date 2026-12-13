@@ -8,9 +8,13 @@ import { useT } from "@/i18n/client";
 import { MEDIA_RULES, maxMegabytes } from "@/lib/media";
 import { UploadError, discardMedia, uploadMedia } from "@/lib/media-upload";
 import { youtubeId, type ImportedRecipe } from "@/lib/recipe-import";
+import { VideoWorkError, compressVideo, cutClip, needsCompression, videoDuration } from "@/lib/video-process";
 
 type Editor = React.ComponentProps<typeof RecipeEditor>;
-type Busy = { step: "upload"; percent: number } | { step: "read" };
+type Busy = { step: "shrink" | "upload"; percent: number } | { step: "read" } | { step: "cut"; n: number; total: number };
+
+/** A part the model placed a second or two long shows nothing useful. */
+const MIN_CLIP_SECONDS = 2;
 
 /** The new-recipe page: start from an empty form, or let AI fill it from a cooking video first. */
 export function NewRecipe({ save, basePath, sidebar, canImport }: Pick<Editor, "save" | "basePath" | "sidebar"> & { canImport: boolean }) {
@@ -30,26 +34,55 @@ export function NewRecipe({ save, basePath, sidebar, canImport }: Pick<Editor, "
     let uploaded: string | null = null;
     try {
       if (typeof source !== "string") {
+        setBusy({ step: needsCompression(source) ? "shrink" : "upload", percent: 0 });
+        const ready = await compressVideo(source, { signal: abort.signal, onProgress: (f) => setBusy({ step: "shrink", percent: Math.round(f * 100) }) });
         setBusy({ step: "upload", percent: 0 });
-        uploaded = await uploadMedia("video", source, { signal: abort.signal, onProgress: (f) => setBusy({ step: "upload", percent: Math.round(f * 100) }) });
+        uploaded = await uploadMedia("video", ready, { signal: abort.signal, onProgress: (f) => setBusy({ step: "upload", percent: Math.round(f * 100) }) });
       }
       setBusy({ step: "read" });
       const response = await fetch("/api/recipe-import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: uploaded ?? source }), signal: abort.signal });
       const body = (await response.json().catch(() => null)) as (ImportedRecipe & { error?: string }) | null;
       if (!response.ok || !body) throw new UploadError(body?.error ?? t("imp.err.busy"));
+      if (typeof source !== "string") await cutIntoSteps(source, body, abort.signal);
       setImported((p) => ({ n: (p?.n ?? 0) + 1, initial: { ...body.recipe, id: null, status: "draft" }, review: body.review }));
     } catch (problem) {
       if (uploaded) discardMedia(uploaded);
-      if (!abort.signal.aborted) setError(problem instanceof UploadError ? problem.message : t("imp.err.busy"));
+      if (!abort.signal.aborted) setError(problem instanceof UploadError ? problem.message : problem instanceof VideoWorkError ? t(`up.work.${problem.reason}`, { mb: maxMegabytes("video") }) : t("imp.err.busy"));
     } finally {
       if (running.current === abort) setBusy(null);
     }
   };
 
+  /**
+   * Gives every step its own clip, cut out of the creator's video. The recipe itself is already read by now, so a
+   * clip that cannot be made is left out and listed for the creator instead of losing everything.
+   */
+  const cutIntoSteps = async (source: File, body: ImportedRecipe, signal: AbortSignal) => {
+    const missing: number[] = [];
+    const length = await videoDuration(source, signal).catch(() => null);
+    signal.throwIfAborted();
+    for (const [n, part] of body.parts.entries()) {
+      if (!part) continue; // already listed as having no moment in the video
+      setBusy({ step: "cut", n: n + 1, total: body.parts.length });
+      const end = length === null ? null : Math.min(part.end ?? length, length);
+      try {
+        if (end === null || end - part.start < MIN_CLIP_SECONDS) throw new VideoWorkError("failed");
+        const clip = await cutClip(source, { start: part.start, end }, { signal });
+        body.recipe.steps[n].videoUrl = await uploadMedia("video", clip, { signal });
+      } catch {
+        if (signal.aborted) {
+          for (const step of body.recipe.steps) if (step.videoUrl) discardMedia(step.videoUrl);
+          throw new DOMException("aborted", "AbortError");
+        }
+        missing.push(n + 1);
+      }
+    }
+    if (missing.length > 0) body.review.push({ key: "imp.check.clips", vars: { list: missing.join(", ") } });
+  };
+
   const pick = (file: File | undefined) => {
     if (!file) return;
     if (!MEDIA_RULES.video.types.includes(file.type)) return setError(t("err.videoType"));
-    if (file.size > MEDIA_RULES.video.maxBytes) return setError(t("err.videoBig", { mb: maxMegabytes("video") }));
     void run(file);
   };
 
@@ -64,7 +97,7 @@ export function NewRecipe({ save, basePath, sidebar, canImport }: Pick<Editor, "
           <p className="mt-1.5 max-w-2xl text-sm text-amber-900">{t("imp.text")}</p>
           {busy ? (
             <div className="mt-5 flex flex-wrap items-center gap-4" role="status">
-              <p className="font-medium text-amber-950">{busy.step === "upload" ? t("imp.uploading", { pct: busy.percent }) : t("imp.reading")}</p>
+              <p className="font-medium text-amber-950">{busy.step === "shrink" ? t("up.shrinking", { pct: busy.percent }) : busy.step === "upload" ? t("imp.uploading", { pct: busy.percent }) : busy.step === "cut" ? t("imp.cutting", { n: busy.n, total: busy.total }) : t("imp.reading")}</p>
               <Button type="button" variant="ghost" size="sm" onClick={() => { running.current?.abort(); setBusy(null); }}>{t("imp.cancel")}</Button>
             </div>
           ) : (

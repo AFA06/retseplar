@@ -68,8 +68,8 @@
       "login": "Login",
       "open": "Open creator page",
       "password": "Temporary password",
-      "phone": "Phone (used to sign in)",
-      "submit": "Add creator"
+      "submit": "Add creator",
+      "email": "Email (for signing in)"
     },
     "buyer": "Buyer",
     "cannotDeleteSelf": "You can't delete your own account here.",
@@ -158,16 +158,16 @@
     "lastRange": "Last {range}",
     "lastSeen": "Last seen",
     "login": {
-      "badPhone": "That phone number isn't valid.",
       "create": "Create account",
       "done": "Login: {login} · Temporary password: {password}",
       "linked": "An account is linked. Issue a new temporary password.",
       "once": "The password is shown once. Send it to the author privately: they choose their own at first sign-in.",
-      "phoneHint": "The author signs in with this number.",
-      "phoneTaken": "An account with this number already exists.",
       "reset": "Issue new password",
       "title": "Sign-in details",
-      "unlinked": "No account yet. Create one from a phone number."
+      "unlinked": "No account yet. Create one with an email.",
+      "badEmail": "The email is not valid.",
+      "emailTaken": "An account with this email already exists.",
+      "emailHint": "The creator signs in with this email."
     },
     "manage": "Management",
     "manageAccount": "Manage account",
@@ -287,8 +287,8 @@
       "badCode": "The code is wrong or has expired.",
       "blocked": "This account is blocked. If you have questions, contact the Retseplar team.",
       "genericSent": "If the account exists, a code was sent.",
-      "identBad": "Enter your phone number or email correctly.",
-      "loginWrong": "Incorrect phone, email or password.",
+      "identBad": "Enter a valid email.",
+      "loginWrong": "Wrong email or password.",
       "phoneExists": "An account with this number already exists. Please sign in.",
       "pwMismatch": "The passwords don't match.",
       "sendFailed": "Couldn't send the code. Please try again shortly.",
@@ -300,16 +300,14 @@
     "country": "Country",
     "createAccount": "Create account",
     "email": "Email",
-    "emailHintOptional": "If you forget your password, the reset code can only be sent by email. You can also add it later in settings.",
     "err": {
       "email": "Enter a valid email",
       "exists": "An account with this email already exists. Try signing in.",
       "firstName": "Enter your first name.",
-      "lastName": "Enter your last name.",
       "locked": "Too many wrong attempts: your account is temporarily locked for protection. Please wait {time} and try again.",
       "name": "Enter your name",
       "pwEnter": "Enter your password",
-      "pwShort": "The password must be at least 8 characters",
+      "pwShort": "The password must be at least 5 characters",
       "terms": "Please accept the terms to continue.",
       "wrong": "Incorrect email or password."
     },
@@ -318,19 +316,15 @@
     "forgotEm": "password?",
     "forgotLead": "Forgot your",
     "forgotMeta": "Reset password",
-    "forgotNote": "Enter the phone number or email linked to your account. If the account has an email, we'll send a reset code to it.",
+    "forgotNote": "Enter your account's email. We'll send a reset code to it.",
     "haveAccount": "Already have an account?",
     "hidePw": "Hide password",
-    "identifier": "Phone number or email",
-    "lastName": "Last name",
     "loginEm": "chef.",
     "loginLead": "Welcome back,",
     "loginNote": "Your saved recipes and the dishes you started are waiting for you.",
-    "min8": "At least 8 characters.",
     "name": "Name",
     "newHere": "New here?",
-    "optional": "optional",
-    "otherIdentifier": "Enter another number or email",
+    "otherIdentifier": "Use a different email",
     "password": "Password",
     "pick": "Today's pick",
     "reasonCook": "To start cooking, create an account in a minute or sign in. You'll go straight to cooking afterwards.",
@@ -348,9 +342,9 @@
     "signupLead": "Join the",
     "signupNote": "Save recipes and keep track of the dishes you've cooked.",
     "switchLabel": "Sign in or create an account",
-    "useEmail": "Sign in with email instead",
-    "usePhone": "Sign in with phone number instead",
-    "wait": "{label} ({seconds} s)"
+    "wait": "{label} ({seconds} s)",
+    "pwMin": "At least 5 characters.",
+    "emailHint": "You sign in with this email. If you forget your password, the reset code comes here too."
   },
   "card": {
     "cooked": {
@@ -440,16 +434,17 @@
       "denied": "No access to the microphone. Allow it in your browser settings.",
       "unsupported": "Voice control does not work in this browser or on this device.",
       "error": "Voice control could not be turned on. Please try again later.",
-      "hint": "Say: “next”, “back”, “video”, “down”, “up”, “timer start”, “timer stop”",
+      "hint": "Say: “next”, “back”, “video start”, “video stop”, “down”, “up”, “timer start”, “timer stop”",
       "private": "Your voice is only listened to on this device and never recorded.",
       "cmd": {
         "next": "Next stage",
         "prev": "Previous stage",
-        "video": "Video",
+        "video": "Video started",
         "scrollDown": "Down",
         "scrollUp": "Up",
         "timerStart": "Timer started",
-        "timerStop": "Timer stopped"
+        "timerStop": "Timer stopped",
+        "videoStop": "Video stopped"
       },
       "switch": "Voice control"
     },
@@ -663,7 +658,8 @@
     "saveDraft": "Save draft",
     "sec": {
       "media": "Photos and video",
-      "pricing": "Pricing and publishing"
+      "pricing": "Pricing and publishing",
+      "numbers": "Servings and time"
     },
     "secrets": "Insider secrets (buyers only)",
     "secretsHint": "The things nobody tells you: little techniques, substitutions, how to avoid mistakes. Only people who bought the recipe see this.",
@@ -680,7 +676,7 @@
     "stepPhoto": "Step photo (optional)",
     "stepPremium": "Premium",
     "stepVideo": "Step video (optional)",
-    "stepVideoHint": "Show how this step is done in a short clip, up to {mb} MB. If you add both, the photo and the video are shown one under the other.",
+    "stepVideoHint": "Show this step in a short video. Anything over {mb} MB is compressed automatically. If you add both, the photo and the video are shown one after the other.",
     "steps": "Steps",
     "stepsAccessNote": "You choose which steps readers see for free. {free} of {total} are free; the rest unlock after they buy the recipe.",
     "tags": "Tags (comma-separated)",
@@ -700,7 +696,8 @@
     "videoBad": "This link isn't supported",
     "videoHint": "A YouTube or Vimeo link, or a link to an .mp4 file. The video is shown on the recipe page.",
     "videoOk": "Video recognised",
-    "waitUploads": "Wait for the uploads to finish before saving."
+    "waitUploads": "Wait for the uploads to finish before saving.",
+    "fixRed": "Fill in the places marked in red:"
   },
   "email": {
     "body": "{label}: {code}\n\nThe code is valid for {minutes} minutes. Do not share it with anyone.\nIf you did not make this request, ignore this email.",
@@ -716,7 +713,7 @@
     "bookName": "Give the book a name.",
     "bookNameLong": "The name can't be longer than 60 characters.",
     "bookNotFound": "Book not found.",
-    "coverUrl": "Enter a cover image link (starts with http:// or https://)",
+    "coverUrl": "Add a cover photo",
     "creatorMissing": "Creator profile not found.",
     "descShort": "Add a short description",
     "imgUrl": "The image link must start with http:// or https://",
@@ -733,7 +730,7 @@
     "nutritionAll": "Fill in all four nutrition values or leave them all empty",
     "photoBig": "The photo is too large",
     "photoBigMb": "The photo is too large (up to {mb} MB)",
-    "photoFormat": "Only JPEG, PNG or WebP photos can be uploaded.",
+    "photoFormat": "This file is not a picture. Choose a JPEG, PNG or WebP.",
     "photoType": "Only image files (JPEG) can be uploaded.",
     "premiumPrice": "A premium recipe needs a price",
     "rateCookFirst": "To rate, first cook this recipe all the way through.",
@@ -756,7 +753,8 @@
     "videoLimit": "You've reached the limit of uploaded videos.",
     "videoType": "Only video files (MP4, MOV, WebM) can be uploaded.",
     "videoUrl": "The video link must be a YouTube or Vimeo link, or an .mp4 file over https://",
-    "servings": "Enter the number of servings, 1 to 100"
+    "servings": "Enter the number of servings, 1 to 100",
+    "badValue": "This value is wrong or too large"
   },
   "error": {
     "retry": "Try again",
@@ -875,7 +873,8 @@
     "signup": "Sign up",
     "skip": "Skip to main content",
     "terms": "Terms of use",
-    "community": "Community"
+    "community": "Community",
+    "kitchenShort": "Kitchen"
   },
   "notFound": {
     "cta": "Go to recipes",
@@ -1052,7 +1051,6 @@
     "validForHint": "Empty: no end"
   },
   "pw": {
-    "common": "This password is too simple. Choose another one.",
     "long": "The password is too long (72 bytes at most)",
     "phone": "The password must not contain your phone number."
   },
@@ -1339,8 +1337,16 @@
       "publish": "Publish a recipe",
       "recipe": "Create your first recipe",
       "socials": "Connect your social networks",
-      "video": "Add a video to a recipe"
-    }
+      "video": "Add a video to a recipe",
+      "subscription": "Set your membership price"
+    },
+    "del": {
+      "title": "Delete this recipe?",
+      "text": "The recipe is gone for good, with its photos, videos, reviews and saves. This can't be undone.",
+      "sold": "People have bought or ordered this recipe, so it can't be deleted. You can unpublish it instead.",
+      "gone": "Recipe not found."
+    },
+    "community": "My community"
   },
   "time": {
     "daysAgo": "{count} d ago",
@@ -1376,7 +1382,18 @@
     "useLink": "Use link",
     "video": "Upload a video",
     "videoFail": "The video couldn't be uploaded. Try again.",
-    "videoLink": "Or paste a video link"
+    "videoLink": "Or paste a video link",
+    "badLink": "No picture opened at this link. Paste a direct https:// link to the image, or upload the file.",
+    "shrinking": "Compressing the video: {pct}%. Keep this page open.",
+    "work": {
+      "unsupported": "This browser can't compress this video. Open the site in an up-to-date Chrome, or upload an MP4 up to {mb} MB.",
+      "tooLong": "The video is too long to compress to {mb} MB. Shorten it, or paste a YouTube link.",
+      "failed": "The video couldn't be processed. Choose another file or try again."
+    },
+    "partFrom": "From",
+    "partTo": "To",
+    "partHint": "The part of the video for this step, e.g. 1:23 – 2:05.",
+    "partBad": "Write the time as 1:23; the end must be after the start."
   },
   "admLogin": {
     "title": "Admin panel",
@@ -1399,7 +1416,6 @@
     "join": "Join via Telegram",
     "renew": "Renew for another month",
     "hint": "You pay {name} directly. It lasts one month, never renews by itself, and nothing is charged automatically.",
-    "orJoin": "Or unlock every premium recipe with {name}’s membership: {price} / month",
     "mine": "My memberships",
     "err": {
       "unavailable": "This creator’s membership isn’t available right now.",
@@ -1417,7 +1433,8 @@
       "enable": "Offer a monthly membership",
       "price": "Monthly price, so‘m",
       "range": "From {min} to {max} so‘m"
-    }
+    },
+    "allAccess": "All premium recipes and the private community"
   },
   "comm": {
     "kind": {
@@ -1427,7 +1444,7 @@
       "announcement": "Announcement",
       "challenge": "Challenge"
     },
-    "intro": "Every creator has a private community: ask questions, show what you cooked, join challenges.",
+    "intro": "Every creator has a family of their own: open topics, ask, show what you cooked and help each other out.",
     "of": "{name}’s community",
     "mine": "My communities",
     "yours": "Yours",
@@ -1493,7 +1510,29 @@
       "bad": "Something isn’t right. Refresh the page and try again.",
       "members": "You don’t have access to do this.",
       "closed": "This challenge is no longer taking entries."
-    }
+    },
+    "newTopic": "New topic",
+    "where": "In which community",
+    "reply": "Reply",
+    "replyLabel": "Write a reply",
+    "noComments": "No comments yet. Start the conversation!",
+    "sort": {
+      "label": "Sort",
+      "new": "New",
+      "top": "Top"
+    },
+    "about": "About this community",
+    "join": "Join",
+    "look": "Take a look",
+    "rules": {
+      "title": "Our family rules",
+      "1": "We write to each other with respect",
+      "2": "We talk about cooking and recipes",
+      "3": "We help newcomers"
+    },
+    "recipesOf": "Recipes by {name}",
+    "ownerNoPrice": "Nobody can join your community yet. Set a monthly price and add your Telegram.",
+    "ownerSetPrice": "Turn on membership"
   },
   "imp": {
     "title": "Create a recipe from a video",
@@ -1501,7 +1540,7 @@
     "link": "YouTube link",
     "go": "Fill in",
     "upload": "Upload a video",
-    "note": "A public YouTube video or a file up to {mb} MB. The video is sent to Google Gemini for processing.",
+    "note": "A public YouTube video or your own: anything over {mb} MB is compressed automatically and cut into steps. The video is sent to Google Gemini for processing.",
     "uploading": "Uploading: {pct}%",
     "reading": "Reading the video. This can take a few minutes; keep this page open.",
     "cancel": "Cancel",
@@ -1511,7 +1550,9 @@
       "servings": "The video doesn’t say how many servings it makes.",
       "times": "Preparation or cooking time is missing.",
       "kind": "Check the difficulty and category.",
-      "amounts": "No amount given for: {list}"
+      "amounts": "No amount given for: {list}",
+      "moments": "Steps with no moment found in the video: {list}. Set the time yourself.",
+      "clips": "Steps whose clip couldn't be cut: {list}. Upload a video for them yourself."
     },
     "err": {
       "off": "Video import isn’t switched on yet.",
@@ -1520,6 +1561,7 @@
       "noRecipe": "We couldn’t find a recipe in this video.",
       "unreadable": "We couldn’t read this video. Check that it’s public, or upload the file.",
       "busy": "We couldn’t read the video right now. Try again in a little while."
-    }
+    },
+    "cutting": "Cutting the video into steps: {n} of {total}. Keep this page open."
   }
 }

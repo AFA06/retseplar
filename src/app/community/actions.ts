@@ -77,14 +77,21 @@ async function openPost(postId: string) {
   return post && membership ? { user, post, membership } : null;
 }
 
-export async function addComment(postId: string, body: string): Promise<CommunityResult> {
+export async function addComment(postId: string, body: string, parentId: string | null = null): Promise<CommunityResult> {
   const t = await getT();
   const ctx = await openPost(postId);
   if (!ctx) return { ok: false, error: t("comm.err.members") };
   const text = String(body ?? "").trim();
   if (!text || text.length > 2000) return { ok: false, error: t("comm.err.comment") };
   if (!(await allow("community-comment", keyedHash("user", ctx.user.id), 60, WINDOW.hour))) return { ok: false, error: t("auth.a.tooMany") };
-  await db.insert(schema.communityComments).values({ postId, authorId: ctx.user.id, body: text });
+  if (parentId !== null) {
+    // An answer belongs under a comment of the same post, never under one from somewhere else.
+    if (!uuid.safeParse(parentId).success) return { ok: false, error: t("comm.err.bad") };
+    const c = schema.communityComments;
+    const [parent] = await db.select({ id: c.id }).from(c).where(and(eq(c.id, parentId), eq(c.postId, postId))).limit(1);
+    if (!parent) return { ok: false, error: t("comm.err.bad") };
+  }
+  await db.insert(schema.communityComments).values({ postId, authorId: ctx.user.id, body: text, parentId });
   revalidatePath(`/community/${ctx.post.creator.slug}`, "layout");
   return { ok: true };
 }

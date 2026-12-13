@@ -37,6 +37,7 @@ export default async function StudioPage() {
     { done: Object.keys(creator.socialLinks ?? {}).length > 0, label: t("studio.todo.socials"), href: "/dashboard/profile" },
     { done: recipes.length > 0, label: t("studio.todo.recipe"), href: "/dashboard/recipes/new" },
     { done: recipes.some((r) => r.status === "published"), label: t("studio.todo.publish"), href: first ? `/dashboard/recipes/${first.id}` : "/dashboard/recipes/new" },
+    { done: !!creator.subscriptionPrice, label: t("studio.todo.subscription"), href: "/dashboard/members" },
     { done: recipes.some((r) => !!r.videoUrl), label: t("studio.todo.video"), href: first ? `/dashboard/recipes/${first.id}` : "/dashboard/recipes/new" },
   ];
 
@@ -84,11 +85,11 @@ export default async function StudioPage() {
         </div>
       )}
 
-      <section className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+      <section className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, href }) => {
           const body = (
             <>
-              <p className="flex items-start gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-amber-600">
+              <p className="flex items-start gap-2 text-sm font-medium text-amber-600">
                 <Icon className="mt-px h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
                 <span className="min-w-0 leading-snug">{label}</span>
               </p>
@@ -103,7 +104,7 @@ export default async function StudioPage() {
           );
         })}
         <Link href="/dashboard/reviews" className="col-span-2 block rounded-3xl border border-amber-200 bg-amber-100/50 p-5 transition-colors hover:border-amber-700 lg:col-span-1">
-          <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-amber-600">
+          <p className="flex items-center gap-2 text-sm font-medium text-amber-600">
             <Star className="h-4 w-4 text-amber-700" aria-hidden="true" />
             {t("creator.avgRating")}
           </p>

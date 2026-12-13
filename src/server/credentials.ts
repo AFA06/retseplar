@@ -21,7 +21,8 @@ const DUMMY_HASH = "$2b$12$C6UzMDM.H6dfI/f/IKcEeO5bQ7O8ZIOTbN0vJj5X9i1x4zV5g3a2K
 
 /** Wrong passwords allowed per account and per address before the lock, and how long it lasts. */
 const LIMITS: Record<SignInArea, { perAccount: number; perAddress: number }> = {
-  site: { perAccount: 4, perAddress: 15 },
+  // Many people can share one address (a workshop's Wi-Fi), so the per-account limit does the real work.
+  site: { perAccount: 4, perAddress: 60 },
   admin: { perAccount: 4, perAddress: 6 },
 };
 const LOCK_WINDOW = WINDOW.hour;

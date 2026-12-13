@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/Button";
 import { PasswordField, authInputClass } from "@/components/auth/PasswordField";
-import { CODE_LENGTH, RESEND_COOLDOWN_SECONDS } from "@/lib/auth-rules";
+import { CODE_LENGTH, MIN_PASSWORD, RESEND_COOLDOWN_SECONDS } from "@/lib/auth-rules";
 import { useT } from "@/i18n/client";
 import type { AuthState } from "@/app/auth/actions";
 
@@ -88,8 +88,8 @@ export function ForgotForm({ action }: { action: Action }) {
   return (
     <form action={formAction} className="mt-8 space-y-5">
       <div>
-        <label htmlFor="identifier" className="text-sm font-medium text-amber-950">{t("auth.identifier")}</label>
-        <input id="identifier" name="identifier" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} placeholder="+998 90 123 45 67" className={authInputClass} />
+        <label htmlFor="identifier" className="text-sm font-medium text-amber-950">{t("auth.email")}</label>
+        <input id="identifier" name="identifier" type="text" inputMode="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={254} placeholder="name@mail.com" className={authInputClass} />
       </div>
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
       <Button type="submit" size="xl" className="w-full rounded-full" loading={pending}>{t("auth.sendCode")}</Button>
@@ -104,8 +104,8 @@ export function ResetPasswordForm({ action, challengeId }: { action: Action; cha
     <form action={formAction} className="mt-8 space-y-5">
       <input type="hidden" name="challengeId" value={challengeId} />
       <CodeField />
-      <PasswordField id="newPassword" name="newPassword" label={t("settings.newPw")} autoComplete="new-password" minLength={8} hint={t("auth.min8")} />
-      <PasswordField id="confirmPassword" name="confirmPassword" label={t("settings.repeatPw")} autoComplete="new-password" minLength={8} />
+      <PasswordField id="newPassword" name="newPassword" label={t("settings.newPw")} autoComplete="new-password" minLength={MIN_PASSWORD} hint={t("auth.pwMin")} />
+      <PasswordField id="confirmPassword" name="confirmPassword" label={t("settings.repeatPw")} autoComplete="new-password" minLength={MIN_PASSWORD} />
       {state.error && <p role="alert" className="text-sm font-medium text-red-700">{state.error}</p>}
       <Button type="submit" size="xl" className="w-full rounded-full" loading={pending}>{t("settings.updatePw")}</Button>
     </form>

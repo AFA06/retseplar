@@ -6,7 +6,7 @@
  * comes out as "[unk]" (or nothing) and is dropped. It cannot transcribe free speech.
  */
 
-export const VOICE_COMMANDS = ["next", "prev", "video", "scrollDown", "scrollUp", "timerStart", "timerStop"] as const;
+export const VOICE_COMMANDS = ["next", "prev", "video", "videoStop", "scrollDown", "scrollUp", "timerStart", "timerStop"] as const;
 export type VoiceCommand = (typeof VOICE_COMMANDS)[number];
 
 /** Languages with a voice model. Other interface languages show no microphone button. */
@@ -26,7 +26,8 @@ export const VOICE_PHRASES: Record<VoiceLang, Record<VoiceCommand, string[]>> = 
   uz: {
     next: ["oldinga", "keyingisi", "keyingi"],
     prev: ["orqaga", "oldingisi", "oldingi"],
-    video: ["video"],
+    video: ["video", "video start", "video boshla", "videoni boshla", "videoni qo'y", "videoni ko'rsat"],
+    videoStop: ["video stop", "video to'xtat", "videoni to'xtat", "videoni o'chir", "pauza"],
     scrollDown: ["pastga", "pasga"],
     scrollUp: ["tepaga", "yuqoriga"],
     timerStart: ["taymer start", "taymer boshla", "timer start"],
@@ -35,7 +36,8 @@ export const VOICE_PHRASES: Record<VoiceLang, Record<VoiceCommand, string[]>> = 
   ru: {
     next: ["дальше", "вперёд", "вперед", "следующий"],
     prev: ["назад", "предыдущий"],
-    video: ["видео"],
+    video: ["видео", "видео старт", "включи видео", "запусти видео", "поставь видео"],
+    videoStop: ["видео стоп", "стоп видео", "останови видео", "выключи видео", "пауза"],
     scrollDown: ["вниз"],
     scrollUp: ["вверх"],
     timerStart: ["таймер старт", "запусти таймер"],
@@ -79,13 +81,23 @@ export function voiceWords(lang: VoiceLang): string[] {
 }
 
 /**
+ * "Stop the video" has to work while the video itself is talking, so it alone is accepted in the middle of other
+ * speech, and only in its full two-word form. Heard by mistake it merely pauses.
+ */
+export function hearsVideoStop(lang: VoiceLang, text: string): boolean {
+  const said = ` ${normalizeSpeech(text)} `;
+  return VOICE_PHRASES[lang].videoStop.some((phrase) => phrase.includes(" ") && said.includes(` ${normalizeSpeech(phrase)} `));
+}
+
+/**
  * The action in a recognised phrase, or null. The whole utterance must be one command, so a command word
  * caught in the middle of other speech ("[unk] oldinga [unk]") does nothing: talking near the phone should
  * not turn pages. Saying the same command twice in a row ("oldinga oldinga") still counts once.
  */
 export function matchVoiceCommand(lang: VoiceLang, text: string): VoiceCommand | null {
   const said = normalizeSpeech(text);
-  if (!said || said.includes("[unk]")) return null;
+  if (!said) return null;
+  if (said.includes("[unk]")) return hearsVideoStop(lang, said) ? "videoStop" : null;
   for (const command of VOICE_COMMANDS) {
     for (const phrase of VOICE_PHRASES[lang][command]) {
       const p = normalizeSpeech(phrase);

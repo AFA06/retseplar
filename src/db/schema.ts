@@ -587,6 +587,8 @@ export const communityComments = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     postId: uuid("post_id").notNull().references(() => communityPosts.id, { onDelete: "cascade" }),
     authorId: uuid("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** The comment this one answers. When that one is deleted the answer stays, at the top level. */
+    parentId: uuid("parent_id").references((): AnyPgColumn => communityComments.id, { onDelete: "set null" }),
     body: text("body").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

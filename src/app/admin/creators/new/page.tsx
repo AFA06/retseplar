@@ -16,8 +16,8 @@ export default async function NewCreatorPage() {
       <PageHeader back={{ href: "/admin/creators", label: t("adm.nav.creators") }} title={t("adm.newCreator")} description={t("adm.blogger.desc")} />
       <Panel className="max-w-3xl">
         <NewBloggerForm>
-          <Field label={t("adm.blogger.phone")} htmlFor="phone" hint={t("adm.login.phoneHint")}>
-            <TextInput id="phone" name="phone" type="tel" inputMode="tel" required placeholder="+998 90 123 45 67" />
+          <Field label={t("adm.blogger.email")} htmlFor="email" hint={t("adm.login.emailHint")}>
+            <TextInput id="email" name="email" type="email" inputMode="email" required placeholder="name@mail.com" />
           </Field>
           <CreatorFields slugOptional />
         </NewBloggerForm>

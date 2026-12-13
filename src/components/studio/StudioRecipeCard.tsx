@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Bookmark, CheckCircle2, Eye, Film, Flame, Pencil } from "lucide-react";
+import { DeleteRecipeButton } from "@/components/studio/DeleteRecipeButton";
 import { Button } from "@/components/ui/Button";
 import { getLocale, getT } from "@/i18n/server";
 import { formatNumber, formatRelative } from "@/lib/format";
@@ -81,11 +82,14 @@ export async function StudioRecipeCard({ recipe: r }: { recipe: StudioRecipe }) 
               <Link href={`/recipes/${r.slug}`}>{t("dash.view")}</Link>
             </Button>
           )}
-          <form action={setRecipeStatus.bind(null, r.id, published ? "draft" : "published")} className="ml-auto">
-            <Button type="submit" size="md" variant="ghost">
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-t border-amber-200 pt-2">
+          <form action={setRecipeStatus.bind(null, r.id, published ? "draft" : "published")}>
+            <Button type="submit" size="md" variant="ghost" className="-ml-2 px-2 text-sm">
               {published ? t("dash.unpublish") : t("dash.publish")}
             </Button>
           </form>
+          <DeleteRecipeButton recipeId={r.id} title={r.title} className="-mr-2 px-2 text-sm" />
         </div>
       </div>
     </li>

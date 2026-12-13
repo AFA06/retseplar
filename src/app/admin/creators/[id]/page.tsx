@@ -95,8 +95,8 @@ export default async function AdminCreatorPage({ params }: { params: Promise<{ i
         <Panel title={t("adm.login.title")} description={creator.userId ? t("adm.login.linked") : t("adm.login.unlinked")}>
           <ActionForm action={issueCreatorLogin.bind(null, creator.id)} submitLabel={creator.userId ? t("adm.login.reset") : t("adm.login.create")}>
             {!creator.userId && (
-              <Field label={t("settings.phone")} htmlFor="phone" hint={t("adm.login.phoneHint")}>
-                <TextInput id="phone" name="phone" type="tel" inputMode="tel" required placeholder="+998 90 123 45 67" autoComplete="off" />
+              <Field label={t("auth.email")} htmlFor="email" hint={t("adm.login.emailHint")}>
+                <TextInput id="email" name="email" type="email" inputMode="email" required placeholder="name@mail.com" autoComplete="off" />
               </Field>
             )}
           </ActionForm>

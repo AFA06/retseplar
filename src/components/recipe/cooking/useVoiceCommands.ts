@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { matchVoiceCommand, voiceGrammar, voiceModelUrl, type VoiceCommand, type VoiceLang } from "@/lib/voice-commands";
+import { hearsVideoStop, matchVoiceCommand, voiceGrammar, voiceModelUrl, type VoiceCommand, type VoiceLang } from "@/lib/voice-commands";
 
 /**
  * Hands-free control for cooking mode, recognised entirely in the browser by Vosk (WebAssembly, in a worker).
@@ -164,16 +164,32 @@ export function useVoiceCommands(lang: VoiceLang | null, onCommand: (command: Vo
       const context = new Ctor();
       const recognizer = new client.KaldiRecognizer(context.sampleRate, voiceGrammar(lang));
       recognizer.setWords(true);
-      recognizer.on("result", (message) => {
-        if (message.event !== "result") return;
-        const words = message.result.result ?? [];
-        if (words.length === 0 || words.some((w) => w.conf < MIN_CONFIDENCE)) return;
-        const command = matchVoiceCommand(lang, message.result.text);
+      const act = (command: VoiceCommand | null) => {
         const now = Date.now();
         if (!command || now - lastAt.current < COOLDOWN_MS) return;
         lastAt.current = now;
         setHeard({ command, at: now });
         handler.current(command);
+      };
+      // A phrase is only finished by a pause in the sound, and a playing video never pauses. So "stop the video" is
+      // acted on as soon as it is heard; the rest of that phrase, when it does finish, is not acted on again.
+      let stoppedInPhrase = false;
+      recognizer.on("partialresult", (message) => {
+        if (message.event !== "partialresult" || stoppedInPhrase || !hearsVideoStop(lang, message.result.partial)) return;
+        stoppedInPhrase = true;
+        act("videoStop");
+      });
+      recognizer.on("result", (message) => {
+        if (message.event !== "result") return;
+        const words = message.result.result ?? [];
+        const handled = stoppedInPhrase;
+        stoppedInPhrase = false;
+        if (words.length === 0) return;
+        const command = matchVoiceCommand(lang, message.result.text);
+        if (handled && command === "videoStop") return;
+        // Only the words of the command count; "[unk]" around "stop the video" is the video's own sound.
+        if (words.some((w) => w.word !== "[unk]" && w.conf < MIN_CONFIDENCE)) return;
+        act(command);
       });
 
       const source = context.createMediaStreamSource(stream);

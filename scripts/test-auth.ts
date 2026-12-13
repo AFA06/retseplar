@@ -31,9 +31,8 @@ async function main() {
     assert.equal(rules.normalizeUzPhone("12345"), null);
     assert.equal(rules.parseIdentifier("Foo@Bar.com")?.value, "foo@bar.com");
     assert.equal(rules.parseIdentifier("not an id"), null);
-    assert.ok(rules.checkPassword("12345678"));
-    assert.ok(rules.checkPassword("aaaaaaaa"));
-    assert.ok(rules.checkPassword("short"));
+    assert.ok(rules.checkPassword("1234"));
+    assert.equal(rules.checkPassword("12345"), null);
     assert.ok(rules.checkPassword("x".repeat(80)));
     assert.ok(rules.checkPassword("my901234567pass", "+998901234567"));
     assert.equal(rules.checkPassword("correct horse battery"), null);

@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, BookOpen, ChartColumn, ClipboardCheck, ExternalLink, LayoutDashboard, Menu, Plus, Star, UserRound, UsersRound, Wallet, X } from "lucide-react";
+import { BadgePercent, BookOpen, ChartColumn, ClipboardCheck, ExternalLink, LayoutDashboard, Menu, MessagesSquare, Plus, Star, UserRound, UsersRound, Wallet, X } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -24,13 +24,14 @@ interface Props {
   name: string;
   avatarUrl: string | null;
   publicHref: string;
+  communityHref: string;
   /** Sign-out form rendered by the server layout. */
   logout: React.ReactNode;
   children: React.ReactNode;
 }
 
 /** The creator studio frame: a sidebar of sections on wide screens, a drawer on phones. */
-export function StudioShell({ name, avatarUrl, publicHref, logout, children }: Props) {
+export function StudioShell({ name, avatarUrl, publicHref, communityHref, logout, children }: Props) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
@@ -93,6 +94,10 @@ export function StudioShell({ name, avatarUrl, publicHref, logout, children }: P
       </nav>
 
       <div className="border-t border-white/10 p-3">
+        <Link href={communityHref} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-amber-200/80 hover:bg-white/5 hover:text-white">
+          <MessagesSquare className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          {t("studio.community")}
+        </Link>
         <Link href={publicHref} className="flex min-h-11 items-center gap-3 rounded-md px-3 text-sm text-amber-200/80 hover:bg-white/5 hover:text-white">
           <ExternalLink className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           {t("adm.publicPage")}
@@ -133,8 +138,8 @@ export function StudioShell({ name, avatarUrl, publicHref, logout, children }: P
           <Menu className="h-6 w-6" aria-hidden="true" />
         </button>
         <span className="font-serif text-xl font-semibold text-amber-950">{BRAND_NAME}</span>
-        <span className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-amber-700">{t("studio.nav.group")}</span>
-        <Link href="/dashboard/recipes/new" className="ml-auto flex h-10 items-center gap-1.5 rounded-full bg-amber-700 px-4 text-sm font-semibold text-amber-50">
+        <span className="hidden text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-amber-700 min-[430px]:inline">{t("studio.nav.group")}</span>
+        <Link href="/dashboard/recipes/new" className="ml-auto flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-amber-700 px-4 text-sm font-semibold text-amber-50">
           <Plus className="h-4 w-4" aria-hidden="true" />
           {t("dash.newRecipe")}
         </Link>

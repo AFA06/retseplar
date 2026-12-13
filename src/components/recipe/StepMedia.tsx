@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { EmbedVideo } from "@/components/recipe/EmbedVideo";
 import { FileVideo } from "@/components/recipe/FileVideo";
 import { FILE_URL } from "@/lib/media";
 import { parseVideoUrl } from "@/lib/video";
@@ -37,7 +38,7 @@ export function StepMedia({ step, sizes, className, autoPlayTimes }: Props) {
           {video.kind === "file" ? (
             <FileVideo src={video.src} label={step.title} className="h-full w-full object-contain" autoPlayTimes={autoPlayTimes} />
           ) : (
-            <iframe src={video.embedUrl} title={step.title} loading="lazy" allowFullScreen className="h-full w-full" />
+            <EmbedVideo key={video.embedUrl} kind={video.kind} embedUrl={video.embedUrl} title={step.title} />
           )}
         </div>
       )}

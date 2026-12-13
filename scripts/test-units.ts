@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { estimateNutrition, unmatchedAliasKeys } from "../src/lib/nutrition";
-import { toImportedRecipe, youtubeId } from "../src/lib/recipe-import";
+import { stepParts, toImportedRecipe, youtubeId } from "../src/lib/recipe-import";
 import { isSubscriptionPrice } from "../src/lib/subscription";
-import { parseVideoUrl } from "../src/lib/video";
+import { parseClock, parseVideoUrl, readYoutubePart, youtubePartUrl } from "../src/lib/video";
+import { bitrateFor, sideForBitrate } from "../src/lib/video-process";
 import { canonicalUnit, parseQuantity, scaleQuantity } from "../src/lib/scaling";
 import { mergeShoppingRows, rowsForPicked, type ShoppingRow } from "../src/lib/shopping";
 import { VOICE_COMMANDS, VOICE_LANGS, VOICE_PHRASES, matchVoiceCommand, normalizeSpeech, voiceGrammar, voiceLangFor } from "../src/lib/voice-commands";
@@ -196,6 +197,12 @@ assert.equal(matchVoiceCommand("uz", "keyingisi"), "next");
 assert.equal(matchVoiceCommand("uz", "orqaga"), "prev");
 assert.equal(matchVoiceCommand("uz", "oldingisi"), "prev");
 assert.equal(matchVoiceCommand("uz", "video"), "video");
+assert.equal(matchVoiceCommand("uz", "video start"), "video");
+assert.equal(matchVoiceCommand("uz", "videoni to‘xtat"), "videoStop");
+assert.equal(matchVoiceCommand("uz", "video stop"), "videoStop");
+assert.equal(matchVoiceCommand("uz", "pauza"), "videoStop");
+assert.equal(matchVoiceCommand("ru", "включи видео"), "video");
+assert.equal(matchVoiceCommand("ru", "видео стоп"), "videoStop");
 assert.equal(matchVoiceCommand("uz", "pastga"), "scrollDown");
 assert.equal(matchVoiceCommand("uz", "tepaga"), "scrollUp");
 assert.equal(matchVoiceCommand("uz", "taymer start"), "timerStart");
@@ -209,6 +216,11 @@ ok("voice: every command is understood in Uzbek and Russian, in any case and apo
 
 assert.equal(matchVoiceCommand("uz", "[unk] oldinga"), null);
 assert.equal(matchVoiceCommand("uz", "oldinga [unk]"), null);
+// The video's own sound does not keep it from being stopped, but nothing else gets through it.
+assert.equal(matchVoiceCommand("uz", "[unk] video stop [unk]"), "videoStop");
+assert.equal(matchVoiceCommand("ru", "[unk] видео стоп"), "videoStop");
+assert.equal(matchVoiceCommand("uz", "[unk] video start"), null);
+assert.equal(matchVoiceCommand("uz", "[unk] pauza"), null);
 assert.equal(matchVoiceCommand("uz", "oldinga orqaga"), null);
 assert.equal(matchVoiceCommand("uz", "taymer"), null);
 assert.equal(matchVoiceCommand("uz", ""), null);
@@ -240,7 +252,7 @@ assert.deepEqual(parseVideoUrl("https://youtu.be/9hE5-98ZeCg?t=1%22x"), { kind: 
 const answer = {
   isRecipe: true, title: "Osh", description: null, servings: null, prepMinutes: 20, cookMinutes: 90, difficulty: "hard", category: "main",
   ingredients: [{ name: "Guruch", quantity: "1", unit: "kg" }, { name: " ", quantity: "2", unit: "g" }, { name: "Zira", quantity: null, unit: null }],
-  steps: [{ title: "Damlash", instruction: "Zira soling", timerMinutes: 25, temperatureCelsius: 9999, startSeconds: 83, ingredientNumbers: [3, 2, 1, 7] }],
+  steps: [{ title: "Damlash", instruction: "Zira soling", timerMinutes: 25, temperatureCelsius: 9999, start: "1:23", end: "02:05", ingredientNumbers: [3, 2, 1, 7] }],
   uncertain: ["Olov darajasi aytilmagan"],
 };
 const read = toImportedRecipe(answer, "https://youtu.be/9hE5-98ZeCg")!;
@@ -248,10 +260,29 @@ assert.equal(read.recipe.servings, "");
 assert.equal(read.recipe.ingredients[1].quantity, "");
 assert.equal(read.recipe.steps[0].temperatureCelsius, "");
 assert.equal(read.recipe.steps[0].ingredientPositions, "1, 2");
-assert.equal(read.recipe.steps[0].videoUrl, "https://youtu.be/9hE5-98ZeCg?t=83");
+assert.equal(read.recipe.steps[0].videoUrl, "https://youtu.be/9hE5-98ZeCg?t=83&end=125");
+assert.deepEqual(read.parts, [{ start: 83, end: 125 }]);
 assert.deepEqual(read.review, [{ key: "imp.check.servings" }, { key: "imp.check.amounts", vars: { list: "Zira" } }, { text: "Olov darajasi aytilmagan" }]);
 assert.equal(toImportedRecipe({ ...answer, isRecipe: false }, ""), null);
 assert.equal(toImportedRecipe("nonsense", ""), null);
 ok("video import: unknown values stay empty and are listed for review, never filled in");
+
+const at = (start: number | null, end: number | null = null) => ({ start, end });
+assert.deepEqual(stepParts([at(0), at(20), at(45)]), [at(0, 20), at(20, 45), at(45)]);
+assert.deepEqual(stepParts([at(5, 18), at(null), at(30, 60)]), [at(5, 18), at(18, 30), at(30, 60)]);
+assert.deepEqual(stepParts([at(10), at(null), at(30)]), [at(10, 30), null, at(30)]);
+assert.deepEqual(stepParts([at(40, 10), at(20, 30)]), [at(40), at(20, 30)]);
+ok("video import: every step gets its own part; one the video does not place is left out, not guessed");
+assert.deepEqual(["1:23", "83", "1:02:03", "0:00", "1:75", "a", "", "-3"].map(parseClock), [83, 83, 3723, 0, null, null, null, null]);
+assert.deepEqual(readYoutubePart("https://youtu.be/9hE5-98ZeCg?t=1m23s&end=120"), { id: "9hE5-98ZeCg", start: 83, end: 120 });
+assert.deepEqual(readYoutubePart(youtubePartUrl("9hE5-98ZeCg", 40, 30)), { id: "9hE5-98ZeCg", start: 40, end: null });
+assert.deepEqual(parseVideoUrl("https://youtu.be/9hE5-98ZeCg?t=30&end=45"), { kind: "youtube", embedUrl: "https://www.youtube-nocookie.com/embed/9hE5-98ZeCg?start=30&end=45" });
+ok("video links: a YouTube link can point at one part of a video");
+assert.equal(bitrateFor(60), 5_000_000);
+assert.ok(bitrateFor(600)! > 900_000 && bitrateFor(600)! < 1_200_000);
+assert.equal(bitrateFor(3600 * 2), null);
+assert.equal(bitrateFor(0), null);
+assert.deepEqual([5e6, 2e6, 8e5, 4e5].map(sideForBitrate), [1080, 720, 480, 360]);
+ok("video compression: the longer the video, the lighter the picture, until it is simply too long");
 
 console.log("\nAll unit checks passed.");

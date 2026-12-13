@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { useLocale, useT } from "@/i18n/client";
 import { formatClock } from "@/lib/format";
 import { scaleQuantity } from "@/lib/scaling";
+import { orderStepVideo } from "@/lib/step-video";
 import { voiceLangFor, type VoiceCommand } from "@/lib/voice-commands";
 import { cn } from "@/lib/utils";
 import type { Recipe } from "@/types/recipe";
@@ -219,15 +220,10 @@ export function GuidedCooking({ recipe, locked, isLoggedIn, servings, shareHref 
         case "scrollDown":
         case "scrollUp":
           return window.scrollBy({ top: (command === "scrollDown" ? 1 : -1) * Math.round(window.innerHeight * 0.6), behavior: "smooth" });
-        case "video": {
-          // Only clips stored with us can be started; a YouTube or Vimeo frame cannot be controlled from the page.
-          const video = document.querySelector<HTMLVideoElement>("main video");
-          if (!video) return;
-          video.scrollIntoView({ behavior: "smooth", block: "center" });
-          if (video.ended) video.currentTime = 0;
-          void video.play().catch(() => undefined);
+        case "video":
+        case "videoStop":
+          orderStepVideo(command === "video" ? "play" : "stop");
           return;
-        }
         case "timerStart": {
           const view = timers.view(step.id);
           if (!view || view.running) return;

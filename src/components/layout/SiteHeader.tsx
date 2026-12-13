@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { UserMenu } from "@/components/layout/UserMenu";
+import { NavLinks } from "@/components/layout/NavLinks";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { FullscreenButton } from "@/components/layout/FullscreenButton";
@@ -47,15 +48,7 @@ export async function SiteHeader() {
             <span className="font-serif text-[1.6rem] font-semibold leading-none tracking-tight text-amber-950">{PLATFORM_CONFIG.name}</span>
           </Link>
 
-          <ul className="ml-4 hidden items-center gap-7 lg:flex">
-            {barItems.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="text-[0.95rem] text-amber-900 transition-colors hover:text-amber-700">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks items={barItems} />
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <FullscreenButton className="hidden md:flex" />

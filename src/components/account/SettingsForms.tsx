@@ -11,6 +11,7 @@ import {
   type AccountState,
 } from "@/app/account/actions";
 import { useT } from "@/i18n/client";
+import { MIN_PASSWORD } from "@/lib/auth-rules";
 
 const field =
   "mt-1.5 h-14 w-full rounded-xl border border-amber-300 bg-amber-100 px-4 text-lg text-amber-950 transition-colors placeholder:text-amber-500 focus:border-amber-950 focus:outline-none";
@@ -201,12 +202,12 @@ export function PasswordForm() {
       </div>
       <div>
         <label htmlFor="new-password" className={label}>{t("settings.newPw")}</label>
-        <input id="new-password" {...bind("newPassword")} type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={field} />
-        <p className={hint}>{t("auth.min8")}</p>
+        <input id="new-password" {...bind("newPassword")} type="password" required minLength={MIN_PASSWORD} maxLength={72} autoComplete="new-password" className={field} />
+        <p className={hint}>{t("auth.pwMin")}</p>
       </div>
       <div>
         <label htmlFor="confirm-password" className={label}>{t("settings.repeatPw")}</label>
-        <input id="confirm-password" {...bind("confirmPassword")} type="password" required minLength={8} maxLength={72} autoComplete="new-password" className={field} />
+        <input id="confirm-password" {...bind("confirmPassword")} type="password" required minLength={MIN_PASSWORD} maxLength={72} autoComplete="new-password" className={field} />
       </div>
       <Footer state={state} pending={pending}>{t("settings.updatePw")}</Footer>
     </form>

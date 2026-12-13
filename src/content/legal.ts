@@ -48,7 +48,7 @@ const TERMS_UZ: LegalDoc = {
     { id: "hisob", title: "2. Hisob va xavfsizlik", body: [
       "Retseptlarning ko‘p qismini hisobsiz ham ko‘rishingiz mumkin. Retseptlarni saqlash, oshxona daftarlari, xaridlar ro‘yxati va pishirish tarixi uchun hisob kerak.",
       { list: [
-        "Hisob telefon raqami va parol bilan yaratiladi. Email ixtiyoriy, lekin parolni tiklash kodi faqat emailga yuboriladi.",
+        "Hisob email va parol bilan yaratiladi. Parolni tiklash kodi ham shu emailga yuboriladi.",
         "Ro‘yxatdan o‘tishda to‘g‘ri ma’lumot bering va faqat o‘zingizga tegishli raqamdan foydalaning.",
         "Parolingiz va tasdiqlash kodlarini hech kimga bermang. Hisobingizdagi barcha harakatlar uchun o‘zingiz javobgarsiz.",
         "Hisobingiz buzilgan deb o‘ylasangiz, darhol bizga xabar bering.",
@@ -116,7 +116,7 @@ const TERMS_RU: LegalDoc = {
     { id: "hisob", title: "2. Аккаунт и безопасность", body: [
       "Большинство рецептов можно смотреть без аккаунта. Аккаунт нужен для сохранения рецептов, книг рецептов, списка покупок и истории готовки.",
       { list: [
-        "Аккаунт создаётся по номеру телефона и паролю. Email необязателен, но код для восстановления пароля приходит только на email.",
+        "Аккаунт создаётся по email и паролю. Код для восстановления пароля приходит на этот же email.",
         "Указывайте достоверные данные и используйте только принадлежащий вам номер.",
         "Никому не сообщайте пароль и коды подтверждения. Вы отвечаете за все действия в своём аккаунте.",
         "Если вы считаете, что аккаунт взломан, немедленно сообщите нам.",
@@ -252,7 +252,7 @@ const TERMS_KZ: LegalDoc = {
     { id: "hisob", title: "2. Аккаунт және қауіпсіздік", body: [
       "Рецепттердің көбін аккаунтсыз да қарауға болады. Рецептерді сақтау, рецепт кітаптары, сатып алу тізімі және дайындау тарихы үшін аккаунт қажет.",
       { list: [
-        "Аккаунт телефон нөмірі мен құпиясөз арқылы жасалады. Email міндетті емес, бірақ құпиясөзді қалпына келтіру коды тек email-ға жіберіледі.",
+        "Аккаунт email мен құпиясөз арқылы жасалады. Құпиясөзді қалпына келтіру коды да осы email-ға жіберіледі.",
         "Тіркелу кезінде дұрыс мәлімет беріңіз және тек өзіңізге тиесілі нөмірді пайдаланыңыз.",
         "Құпиясөзіңізді және растау кодтарын ешкімге бермеңіз. Аккаунтыңыздағы барлық әрекеттерге өзіңіз жауаптысыз.",
         "Аккаунтыңыз бұзылған деп ойласаңыз, бізге дереу хабарлаңыз.",
@@ -317,7 +317,7 @@ const PRIVACY_UZ: LegalDoc = {
   sections: [
     { id: "kim", title: "1. Ma’lumotlaringiz egasi kim", body: [`Shaxsiy ma’lumotlaringizni ${CO} (“Retseplar”, “biz”) qayta ishlaydi. Aloqa: ${MAIL}.`] },
     { id: "yigamiz", title: "2. Qanday ma’lumotlarni yig‘amiz", body: [{ list: [
-      "Hisob ma’lumotlari: ism, telefon raqami, (ixtiyoriy) email va foydalanuvchi nomi.",
+      "Hisob ma’lumotlari: ism, email, (ixtiyoriy) telefon raqami va foydalanuvchi nomi.",
       "Parol: faqat qaytarib bo‘lmaydigan shifrlangan ko‘rinishda saqlanadi; asl parolni biz ham bilmaymiz.",
       "Faoliyat: saqlangan retseptlar, oshxona daftarlari, xaridlar ro‘yxati, pishirish tarixi, baho va izohlar, saytdagi ko‘rishlar statistikasi.",
       "Buyurtmalar: premium retsept buyurtmasi kodi, narxi, holati va (rozilik bersangiz) muallifga yuboriladigan ismingiz va telefon raqamingiz.",
@@ -370,7 +370,7 @@ const PRIVACY_RU: LegalDoc = {
   sections: [
     { id: "kim", title: "1. Кто обрабатывает ваши данные", body: [`Ваши персональные данные обрабатывает ${CO} («Retseplar», «мы»). Контакты: ${MAIL}.`] },
     { id: "yigamiz", title: "2. Какие данные мы собираем", body: [{ list: [
-      "Данные аккаунта: имя, номер телефона, (необязательно) email и имя пользователя.",
+      "Данные аккаунта: имя, email, (необязательно) номер телефона и имя пользователя.",
       "Пароль: хранится только в необратимо зашифрованном виде; исходный пароль не знаем даже мы.",
       "Активность: сохранённые рецепты, кулинарные книги, список покупок, история готовки, оценки и отзывы, статистика просмотров на сайте.",
       "Заказы: код заказа премиум-рецепта, цена, статус и (если вы согласны) ваши имя и телефон, которые отправляются автору.",
@@ -476,7 +476,7 @@ const PRIVACY_KZ: LegalDoc = {
   sections: [
     { id: "kim", title: "1. Деректеріңізді кім өңдейді", body: [`Жеке деректеріңізді ${CO} («Retseplar», «біз») өңдейді. Байланыс: ${MAIL}.`] },
     { id: "yigamiz", title: "2. Қандай деректерді жинаймыз", body: [{ list: [
-      "Аккаунт деректері: аты, телефон нөмірі, (міндетті емес) email және пайдаланушы аты.",
+      "Аккаунт деректері: аты, email, (міндетті емес) телефон нөмірі және пайдаланушы аты.",
       "Құпиясөз: тек қайтымсыз шифрланған түрде сақталады; бастапқы құпиясөзді біз де білмейміз.",
       "Белсенділік: сақталған рецепттер, аспаздық кітаптар, сатып алу тізімі, дайындау тарихы, бағалар мен пікірлер, сайттағы қаралым статистикасы.",
       "Тапсырыстар: премиум рецепт тапсырысының коды, бағасы, күйі және (келісім берсеңіз) авторға жіберілетін атыңыз бен телефоныңыз.",

@@ -52,6 +52,7 @@ export interface CommunityPost {
   creatorId: string;
   creatorSlug: string;
   creatorName: string;
+  creatorAvatarUrl: string | null;
   photoId: string | null;
   recipe: { slug: string; title: string } | null;
   challenge: { id: string; title: string } | null;
@@ -77,6 +78,7 @@ function postQuery(viewerId: string) {
       creatorId: posts.creatorId,
       creatorSlug: schema.creators.slug,
       creatorName: schema.creators.name,
+      creatorAvatarUrl: schema.creators.avatarUrl,
       photoId: schema.communityPhotos.id,
       recipeSlug: schema.recipes.slug,
       recipeTitle: schema.recipes.title,
@@ -102,12 +104,14 @@ const toPost = ({ recipeSlug, recipeTitle, challengeId, challengeTitle, ...p }: 
   challenge: challengeId && challengeTitle ? { id: challengeId, title: challengeTitle } : null,
 });
 
-/** Newest first. Callers pass only creators whose community the viewer may enter. */
-export async function listPosts(viewerId: string, f: { creatorIds: string[]; kind?: PostKind; page?: number }): Promise<{ items: CommunityPost[]; hasMore: boolean }> {
+export type PostSort = "new" | "top";
+
+/** Newest first, or the most liked first. Callers pass only creators whose community the viewer may enter. */
+export async function listPosts(viewerId: string, f: { creatorIds: string[]; kind?: PostKind; sort?: PostSort; page?: number }): Promise<{ items: CommunityPost[]; hasMore: boolean }> {
   if (f.creatorIds.length === 0) return { items: [], hasMore: false };
   const rows = await postQuery(viewerId)
     .where(and(inArray(posts.creatorId, f.creatorIds), f.kind ? eq(posts.kind, f.kind) : undefined))
-    .orderBy(desc(posts.createdAt))
+    .orderBy(...(f.sort === "top" ? [sql`(select count(*) from community_likes l where l.post_id = ${posts.id}) desc`] : []), desc(posts.createdAt), desc(posts.id))
     .limit(POSTS_PER_PAGE + 1)
     .offset(((f.page ?? 1) - 1) * POSTS_PER_PAGE);
   return { items: rows.slice(0, POSTS_PER_PAGE).map(toPost), hasMore: rows.length > POSTS_PER_PAGE };
@@ -124,20 +128,34 @@ export async function getPost(viewerId: string, creatorId: string, id: string): 
   return row ? toPost(row) : null;
 }
 
-export async function listComments(postId: string) {
-  return db
-    .select({ id: schema.communityComments.id, body: schema.communityComments.body, createdAt: schema.communityComments.createdAt, authorId: schema.communityComments.authorId, authorName: schema.users.name })
+export interface CommunityComment {
+  id: string;
+  body: string;
+  createdAt: Date;
+  authorId: string;
+  authorName: string;
+  replies: CommunityComment[];
+}
+
+/** The conversation under a post: oldest first, each answer under the comment it answers. */
+export async function listComments(postId: string): Promise<CommunityComment[]> {
+  const rows = await db
+    .select({ id: schema.communityComments.id, parentId: schema.communityComments.parentId, body: schema.communityComments.body, createdAt: schema.communityComments.createdAt, authorId: schema.communityComments.authorId, authorName: schema.users.name })
     .from(schema.communityComments)
     .innerJoin(schema.users, eq(schema.users.id, schema.communityComments.authorId))
     .where(eq(schema.communityComments.postId, postId))
     .orderBy(asc(schema.communityComments.createdAt))
     .limit(COMMENTS_SHOWN);
+  const byId = new Map(rows.map((c): [string, CommunityComment] => [c.id, { id: c.id, body: c.body, createdAt: c.createdAt, authorId: c.authorId, authorName: c.authorName, replies: [] }]));
+  const top: CommunityComment[] = [];
+  for (const row of rows) (byId.get(row.parentId ?? "")?.replies ?? top).push(byId.get(row.id)!);
+  return top;
 }
 
 /** The creator's published recipes, for tying a post to one. */
-export async function listCommunityRecipes(creatorId: string): Promise<{ id: string; slug: string; title: string }[]> {
+export async function listCommunityRecipes(creatorId: string): Promise<{ id: string; slug: string; title: string; coverUrl: string }[]> {
   return db
-    .select({ id: schema.recipes.id, slug: schema.recipes.slug, title: schema.recipes.title })
+    .select({ id: schema.recipes.id, slug: schema.recipes.slug, title: schema.recipes.title, coverUrl: schema.recipes.coverUrl })
     .from(schema.recipes)
     .where(and(eq(schema.recipes.creatorId, creatorId), eq(schema.recipes.status, "published")))
     .orderBy(desc(schema.recipes.publishedAt));

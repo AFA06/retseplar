@@ -3,8 +3,8 @@ import { CATEGORY_KEYS } from "@/lib/categories";
 import { FILE_URL } from "@/lib/media";
 import { parseVideoUrl } from "@/lib/video";
 
-/** A picture is either a web link or one of our own uploads. */
-export const IMAGE_URL = /^(https?:\/\/|\/api\/media\/[0-9a-f-]{36}$)/i;
+/** A picture is either a secure web link (the image optimiser takes nothing else) or one of our own uploads. */
+export const IMAGE_URL = /^(https:\/\/|\/api\/media\/[0-9a-f-]{36}$)/i;
 
 /** A step's photo can also be a file in our storage, which is checked against the step when the recipe is saved. */
 const stepPhotoUrl = z
@@ -76,6 +76,32 @@ export const recipeInputSchema = z
 
 export type RecipeInput = z.input<typeof recipeInputSchema>;
 export type RecipeData = z.output<typeof recipeInputSchema>;
+
+/**
+ * Everything that keeps a recipe from being saved, by field ("title", "steps.0.instruction"), with the message key
+ * to show there. The same rules the server applies, so what the form accepts is never turned down afterwards.
+ */
+export function recipeProblems(input: RecipeInput): Map<string, string> {
+  const problems = new Map<string, string>();
+  const add = (path: string, message: string) => {
+    if (!problems.has(path)) problems.set(path, message.startsWith("err.") ? message : "err.badValue");
+  };
+  const parsed = recipeInputSchema.safeParse(input);
+  if (parsed.success) return problems;
+  for (const issue of parsed.error.issues) {
+    const path = issue.path.join(".");
+    // One empty tag or photo among several is marked on the field that holds them all.
+    add(/^(tags|galleryUrls)\./.test(path) ? path.split(".")[0] : path, issue.message);
+  }
+  // The rules between fields are only reached once every field is fine by itself; they are listed with the rest.
+  const nutrition = ["calories", "proteinGrams", "fatGrams", "carbGrams"] as const;
+  const missing = nutrition.filter((key) => input[key] === null);
+  problems.delete("calories");
+  for (const issue of parsed.error.issues) if (issue.path[0] === "calories" && issue.message !== "err.nutritionAll") add("calories", issue.message);
+  if (missing.length > 0 && missing.length < nutrition.length) for (const key of missing) add(key, "err.nutritionAll");
+  if (input.isPremium && !(Number(input.priceAmount) > 0)) add("priceAmount", "err.premiumPrice");
+  return problems;
+}
 
 const CYRILLIC: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "zh", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m",

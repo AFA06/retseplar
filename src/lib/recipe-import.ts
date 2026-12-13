@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { EditorInitial } from "@/components/dashboard/RecipeEditor";
 import { CATEGORY_KEYS } from "@/lib/categories";
-import { parseVideoUrl } from "@/lib/video";
+import { parseClock, parseVideoUrl, youtubePartUrl } from "@/lib/video";
 
 /**
  * A recipe read from a video by AI, on its way into the recipe editor. Nothing here saves or publishes: the
@@ -45,10 +45,11 @@ export const IMPORT_JSON_SCHEMA = {
           instruction: { type: "string" },
           timerMinutes: orNull("integer", "Waiting or cooking time of this step"),
           temperatureCelsius: orNull("integer"),
-          startSeconds: orNull("integer", "Where this step begins in the video"),
+          start: orNull("string", "When this step begins in the video, as MM:SS"),
+          end: orNull("string", "When this step is finished in the video, as MM:SS"),
           ingredientNumbers: { type: "array", items: { type: "integer" }, description: "1-based positions in the ingredients list" },
         },
-        required: ["title", "instruction", "timerMinutes", "temperatureCelsius", "startSeconds", "ingredientNumbers"],
+        required: ["title", "instruction", "timerMinutes", "temperatureCelsius", "start", "end", "ingredientNumbers"],
       },
     },
     uncertain: { type: "array", items: { type: "string" }, description: "Short notes on anything unclear, guessed at or contradictory" },
@@ -59,6 +60,12 @@ export const IMPORT_JSON_SCHEMA = {
 const text = (max: number) => z.string().nullish().transform((v) => (v ?? "").trim().slice(0, max));
 /** A whole number inside the editor's limits; anything else counts as unknown. */
 const whole = (min: number, limit: number) => z.number().nullish().transform((v) => (v != null && Math.round(v) >= min && Math.round(v) <= limit ? Math.round(v) : null));
+
+/**
+ * A moment in the video, written MM:SS. The model is asked for clock times because it reads them off the video;
+ * asked for plain seconds it tends to run the digits together (1:23 becomes 123).
+ */
+const moment = z.union([z.string(), z.number()]).nullish().transform((v) => (v == null ? null : parseClock(String(v)))).transform((v) => (v !== null && v <= 86_400 ? v : null));
 
 const answerSchema = z.object({
   isRecipe: z.boolean(),
@@ -76,7 +83,8 @@ const answerSchema = z.object({
       instruction: text(2000),
       timerMinutes: whole(1, 1440),
       temperatureCelsius: whole(1, 500),
-      startSeconds: whole(0, 86_400),
+      start: moment,
+      end: moment,
       ingredientNumbers: z.array(z.number()).nullish().transform((v) => v ?? []),
     }),
   ),
@@ -86,9 +94,37 @@ const answerSchema = z.object({
 /** Something for the creator to check: a message key with its values, or the model's own words. */
 export type ReviewNote = { key: string; vars?: Record<string, string | number> } | { text: string };
 
+/** A part of the source video, in seconds. `end` is null when it runs to the end of the video. */
+export interface VideoPart {
+  start: number;
+  end: number | null;
+}
+
 export interface ImportedRecipe {
   recipe: Omit<EditorInitial, "id" | "status">;
   review: ReviewNote[];
+  /** Where each step is in the video, in the order of the steps; null when the video does not show it. */
+  parts: (VideoPart | null)[];
+}
+
+/**
+ * The part of the video for each step. A step ends where the model says, or where the next one begins; a step
+ * without a beginning of its own takes the gap between its neighbours, if there is one.
+ */
+export function stepParts(steps: { start: number | null; end: number | null }[]): (VideoPart | null)[] {
+  const starts = steps.map((s) => s.start);
+  steps.forEach((s, n) => {
+    if (starts[n] !== null) return;
+    const before = n === 0 ? 0 : steps[n - 1].end;
+    const after = steps[n + 1]?.start ?? null;
+    if (before !== null && (after === null ? n > 0 : after > before)) starts[n] = before;
+  });
+  return starts.map((start, n) => {
+    if (start === null) return null;
+    const next = starts.slice(n + 1).find((x) => x !== null && x > start) ?? null;
+    const own = steps[n].end;
+    return { start, end: own !== null && own > start ? own : next };
+  });
 }
 
 /** Turns the model's answer into the editor's form state, or null when there is no usable recipe in it. */
@@ -111,9 +147,13 @@ export function toImportedRecipe(answer: unknown, sourceUrl: string): ImportedRe
   review.push(...a.uncertain.map((note) => ({ text: note })));
 
   const video = youtubeId(sourceUrl);
+  const parts = stepParts(steps);
+  const unplaced = parts.flatMap((p, n) => (p ? [] : [n + 1]));
+  if (unplaced.length > 0) review.push({ key: "imp.check.moments", vars: { list: unplaced.join(", ") } });
   const num = (n: number | null) => (n === null ? "" : String(n));
   return {
     review,
+    parts,
     recipe: {
       title: a.title,
       description: a.description,
@@ -141,8 +181,8 @@ export function toImportedRecipe(answer: unknown, sourceUrl: string): ImportedRe
         instruction: s.instruction,
         isFree: false,
         mediaUrl: "",
-        // On a YouTube video each step opens at its own moment.
-        videoUrl: video && s.startSeconds !== null ? `https://youtu.be/${video}?t=${s.startSeconds}` : "",
+        // On a YouTube video each step plays its own part. An uploaded video is cut up in the browser instead.
+        videoUrl: video && parts[n] ? youtubePartUrl(video, parts[n].start, parts[n].end) : "",
         timerMinutes: num(s.timerMinutes),
         temperatureCelsius: num(s.temperatureCelsius),
         tip: "",

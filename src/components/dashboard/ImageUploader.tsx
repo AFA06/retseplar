@@ -4,7 +4,7 @@ import * as React from "react";
 import { ImagePlus, Link2, RefreshCw, Trash2 } from "lucide-react";
 import { uploadImage } from "@/app/media/actions";
 import { useT } from "@/i18n/client";
-import { resizeToJpeg } from "@/lib/image-resize";
+import { looksLikePhoto, resizeToJpeg } from "@/lib/image-resize";
 import { UploadError, discardMedia, uploadMedia } from "@/lib/media-upload";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +52,8 @@ export function ImageUploader({ value, onChange, shape = "wide", compact = false
   };
 
   const take = async (file: File | undefined) => {
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file) return;
+    if (!looksLikePhoto(file)) return setError(t("err.photoFormat"));
     const signal = leaving.current?.signal ?? new AbortController().signal;
     setError(null);
     setBusy(true);
@@ -148,11 +149,18 @@ export function ImageUploader({ value, onChange, shape = "wide", compact = false
               <button
                 type="button"
                 onClick={() => {
-                  if (/^https?:\/\//i.test(link.trim())) {
-                    onChange(link.trim());
+                  const url = link.trim().replace(/^http:\/\//i, "https://");
+                  if (!/^https:\/\//i.test(url)) return setError(t("up.badLink"));
+                  // A link to a page, or to a picture that will not open, would leave the recipe with an empty cover.
+                  const probe = new Image();
+                  probe.onload = () => {
+                    setError(null);
+                    replace(url);
                     setLink("");
                     setLinkOpen(false);
-                  }
+                  };
+                  probe.onerror = () => setError(t("up.badLink"));
+                  probe.src = url;
                 }}
                 className="h-11 rounded-xl border border-amber-300 px-4 text-sm font-semibold text-amber-950 hover:border-amber-950"
               >

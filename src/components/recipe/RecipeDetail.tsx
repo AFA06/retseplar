@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { NutritionFacts } from "@/components/recipe/NutritionFacts";
 import { StepMedia } from "@/components/recipe/StepMedia";
-import { ChefHat, Clock, Flame, Lock, Thermometer, Users } from "lucide-react";
+import { ArrowRight, ChefHat, Clock, Flame, Lock, Thermometer, Users, UsersRound } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RecipeGallery } from "@/components/recipe/RecipeGallery";
@@ -268,11 +268,14 @@ export async function RecipeDetail({ recipe, isLoggedIn, isSaved, moreRecipes, s
                       </div>
                     )}
                     {creator.subscriptionPrice && (
-                      <p className="mt-4 text-[0.95rem] text-amber-900">
-                        <Link href={`/creators/${creator.slug}`} className="font-semibold text-amber-800 underline underline-offset-4">
-                          {t("sub.orJoin", { name: creator.name, price: formatPrice(creator.subscriptionPrice, "UZS", t) })}
-                        </Link>
-                      </p>
+                      <Link href={`/creators/${creator.slug}#membership`} className="mt-5 flex items-center gap-4 rounded-2xl border border-amber-700/50 bg-amber-50 p-4 text-left transition-colors hover:border-amber-700">
+                        <UsersRound className="h-6 w-6 shrink-0 text-amber-700" aria-hidden="true" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold text-amber-950">{t("sub.with", { name: creator.name })}: {t("sub.perMonth", { price: formatPrice(creator.subscriptionPrice, "UZS", t) })}</span>
+                          <span className="mt-0.5 block text-sm text-amber-600">{t("sub.allAccess")}</span>
+                        </span>
+                        <ArrowRight className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+                      </Link>
                     )}
                     {openCount > 0 && (
                       <a href="#steps-heading" className="mt-4 inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-amber-700 underline underline-offset-4 hover:text-amber-800">

@@ -68,8 +68,8 @@
       "login": "Login",
       "open": "Ijodkor sahifasi",
       "password": "Vaqtinchalik parol",
-      "phone": "Telefon (kirish uchun)",
-      "submit": "Ijodkorni qo‘shish"
+      "submit": "Ijodkorni qo‘shish",
+      "email": "Email (kirish uchun)"
     },
     "buyer": "Xaridor",
     "cannotDeleteSelf": "O‘z hisobingizni bu yerdan o‘chira olmaysiz.",
@@ -158,16 +158,16 @@
     "lastRange": "So‘nggi {range}",
     "lastSeen": "Oxirgi kirish",
     "login": {
-      "badPhone": "Telefon raqami noto‘g‘ri.",
       "create": "Hisob yaratish",
       "done": "Login: {login} · Vaqtinchalik parol: {password}",
       "linked": "Hisob ulangan. Yangi vaqtinchalik parol bering.",
       "once": "Parol faqat bir marta ko‘rsatiladi. Uni muallifga shaxsiy xabarda yuboring: birinchi kirishda u yangisini tanlaydi.",
-      "phoneHint": "Muallif shu raqam bilan kiradi.",
-      "phoneTaken": "Bu raqam bilan hisob allaqachon bor.",
       "reset": "Yangi parol berish",
       "title": "Kirish ma’lumotlari",
-      "unlinked": "Hisob yo‘q. Telefon raqami bo‘yicha yarating."
+      "unlinked": "Hisob yo‘q. Email bo‘yicha yarating.",
+      "badEmail": "Email noto‘g‘ri.",
+      "emailTaken": "Bu email bilan hisob allaqachon bor.",
+      "emailHint": "Muallif shu email bilan kiradi."
     },
     "manage": "Boshqaruv",
     "manageAccount": "Hisobni boshqarish",
@@ -287,8 +287,8 @@
       "badCode": "Kod noto‘g‘ri yoki muddati tugagan.",
       "blocked": "Bu hisob bloklangan. Savollar bo‘lsa, Retseplar jamoasiga yozing.",
       "genericSent": "Agar hisob mavjud bo‘lsa, kod yuborildi.",
-      "identBad": "Telefon raqamingizni yoki emailingizni to‘g‘ri kiriting.",
-      "loginWrong": "Telefon yoki email, yoki parol noto‘g‘ri.",
+      "identBad": "Emailingizni to‘g‘ri kiriting.",
+      "loginWrong": "Email yoki parol noto‘g‘ri.",
       "phoneExists": "Bu raqam bilan hisob allaqachon mavjud. Tizimga kiring.",
       "pwMismatch": "Parollar bir xil emas.",
       "sendFailed": "Kod yuborib bo‘lmadi. Birozdan so‘ng qayta urinib ko‘ring.",
@@ -300,16 +300,14 @@
     "country": "Davlat",
     "createAccount": "Hisob yaratish",
     "email": "Email",
-    "emailHintOptional": "Parolni unutsangiz, tiklash kodi faqat emailga keladi. Keyin sozlamalarda ham qo‘shishingiz mumkin.",
     "err": {
       "email": "To‘g‘ri email kiriting",
       "exists": "Bu email bilan hisob allaqachon mavjud. Tizimga kirib ko‘ring.",
       "firstName": "Ismingizni yozing.",
-      "lastName": "Familiyangizni yozing.",
       "locked": "Juda ko‘p noto‘g‘ri urinish: hisob himoya uchun vaqtincha bloklandi. Iltimos, {time} kuting va qayta urinib ko‘ring.",
       "name": "Ismingizni kiriting",
       "pwEnter": "Parolingizni kiriting",
-      "pwShort": "Parol kamida 8 ta belgidan iborat bo‘lishi kerak",
+      "pwShort": "Parol kamida 5 ta belgidan iborat bo‘lishi kerak",
       "terms": "Davom etish uchun shartlarga rozilik bildiring.",
       "wrong": "Email yoki parol noto‘g‘ri."
     },
@@ -318,19 +316,15 @@
     "forgotEm": "unutdingizmi?",
     "forgotLead": "Parolni",
     "forgotMeta": "Parolni tiklash",
-    "forgotNote": "Hisobingizga bog‘langan telefon raqami yoki emailni kiriting. Hisobingizda email bo‘lsa, unga tiklash kodini yuboramiz.",
+    "forgotNote": "Hisobingiz emailini kiriting. Unga tiklash kodini yuboramiz.",
     "haveAccount": "Hisobingiz bormi?",
     "hidePw": "Parolni yashirish",
-    "identifier": "Telefon raqami yoki email",
-    "lastName": "Familiya",
     "loginEm": "oshpaz.",
     "loginLead": "Xush kelibsiz,",
     "loginNote": "Saqlangan retseptlaringiz va boshlagan taomlaringiz sizni kutmoqda.",
-    "min8": "Kamida 8 ta belgi.",
     "name": "Ism",
     "newHere": "Yangimisiz?",
-    "optional": "ixtiyoriy",
-    "otherIdentifier": "Boshqa raqam yoki email kiritish",
+    "otherIdentifier": "Boshqa email kiritish",
     "password": "Parol",
     "pick": "Bugungi tavsiya",
     "reasonCook": "Pishirishni boshlash uchun bir daqiqada hisob oching yoki kiring. Keyin darhol pishirishga o‘tasiz.",
@@ -348,9 +342,9 @@
     "signupLead": "Dasturxonga",
     "signupNote": "Retseptlarni saqlang va pishirgan taomlaringizni kuzating.",
     "switchLabel": "Kirish yoki ro‘yxatdan o‘tish",
-    "useEmail": "Email bilan kirish",
-    "usePhone": "Telefon raqam bilan kirish",
-    "wait": "{label} ({seconds} s)"
+    "wait": "{label} ({seconds} s)",
+    "pwMin": "Kamida 5 ta belgi.",
+    "emailHint": "Shu email bilan kirasiz. Parolni unutsangiz, tiklash kodi ham shu yerga keladi."
   },
   "card": {
     "cooked": {
@@ -438,16 +432,17 @@
       "denied": "Mikrofonga ruxsat berilmadi. Uni brauzer sozlamalarida yoqing.",
       "unsupported": "Bu brauzer yoki qurilmada ovozli boshqaruv ishlamaydi.",
       "error": "Ovozli boshqaruvni yoqib bo‘lmadi. Keyinroq urinib ko‘ring.",
-      "hint": "Ayting: «oldinga», «orqaga», «video», «pastga», «tepaga», «taymer start», «taymer stop»",
+      "hint": "Ayting: «oldinga», «orqaga», «video start», «video stop», «pastga», «tepaga», «taymer start», «taymer stop»",
       "private": "Ovoz faqat shu qurilmada tinglanadi va hech qayerga yozilmaydi.",
       "cmd": {
         "next": "Keyingi bosqich",
         "prev": "Oldingi bosqich",
-        "video": "Video",
+        "video": "Video boshlandi",
         "scrollDown": "Pastga",
         "scrollUp": "Tepaga",
         "timerStart": "Taymer boshlandi",
-        "timerStop": "Taymer to‘xtatildi"
+        "timerStop": "Taymer to‘xtatildi",
+        "videoStop": "Video to‘xtatildi"
       },
       "switch": "Ovozli boshqaruv"
     },
@@ -655,7 +650,8 @@
     "saveDraft": "Qoralamani saqlash",
     "sec": {
       "media": "Rasm va video",
-      "pricing": "Narx va nashr"
+      "pricing": "Narx va nashr",
+      "numbers": "Porsiya va vaqt"
     },
     "secrets": "Yashirin ma’lumotlar (faqat xaridorlar uchun)",
     "secretsHint": "Hech kim aytmaydigan sirlar: ustalik nozikliklari, almashtirish usullari, xatolardan saqlanish. Faqat sotib olganlar ko‘radi.",
@@ -672,7 +668,7 @@
     "stepPhoto": "Qadam rasmi (ixtiyoriy)",
     "stepPremium": "Premium",
     "stepVideo": "Qadam videosi (ixtiyoriy)",
-    "stepVideoHint": "Bu qadam qanday bajarilishini qisqa videoda ko‘rsating, {mb} MB gacha. Ikkalasini ham qo‘shsangiz, rasm va video ketma-ket, alohida ko‘rsatiladi.",
+    "stepVideoHint": "Bu qadam qanday bajarilishini qisqa videoda ko‘rsating. {mb} MB dan katta video avtomatik siqiladi. Ikkalasini ham qo‘shsangiz, rasm va video ketma-ket, alohida ko‘rsatiladi.",
     "steps": "Qadamlar",
     "stepsAccessNote": "Qaysi qadamlar hamma uchun bepul ekanini o‘zingiz tanlaysiz. {total} tadan {free} tasi bepul, qolganlari retseptni sotib olgach ochiladi.",
     "tags": "Teglar (vergul bilan)",
@@ -692,7 +688,8 @@
     "videoBad": "Bu havola qo‘llab-quvvatlanmaydi",
     "videoHint": "YouTube yoki Vimeo havolasi, yoki .mp4 fayl havolasi. Video retsept sahifasida ko‘rsatiladi.",
     "videoOk": "Video tanildi",
-    "waitUploads": "Saqlashdan oldin yuklash tugashini kuting."
+    "waitUploads": "Saqlashdan oldin yuklash tugashini kuting.",
+    "fixRed": "Qizil bilan belgilangan joylarni to‘ldiring:"
   },
   "email": {
     "body": "{label}: {code}\n\nKod {minutes} daqiqa amal qiladi. Uni hech kimga bermang.\nAgar bu so‘rovni siz yubormagan bo‘lsangiz, bu xatga e’tibor bermang.",
@@ -708,7 +705,7 @@
     "bookName": "Kitobga nom bering.",
     "bookNameLong": "Nom 60 ta belgidan oshmasligi kerak.",
     "bookNotFound": "Kitob topilmadi.",
-    "coverUrl": "Muqova rasmi havolasini kiriting (http:// yoki https:// bilan boshlanadi)",
+    "coverUrl": "Muqova rasmini qo‘shing",
     "creatorMissing": "Ijodkor profili topilmadi.",
     "descShort": "Qisqacha tavsif qo‘shing",
     "imgUrl": "Rasm havolasi http:// yoki https:// bilan boshlanishi kerak",
@@ -725,7 +722,7 @@
     "nutritionAll": "Ozuqaviy qiymatning to‘rttasini ham to‘ldiring yoki hammasini bo‘sh qoldiring",
     "photoBig": "Rasm juda katta",
     "photoBigMb": "Rasm juda katta ({mb} MB gacha)",
-    "photoFormat": "Faqat JPEG, PNG yoki WebP rasm yuklanadi.",
+    "photoFormat": "Bu fayl rasm emas. JPEG, PNG yoki WebP tanlang.",
     "photoType": "Faqat rasm fayli yuklanadi (JPEG).",
     "premiumPrice": "Premium retsept uchun narx kerak",
     "rateCookFirst": "Baholash uchun avval shu retseptni oxirigacha pishiring.",
@@ -748,7 +745,8 @@
     "videoLimit": "Yuklangan videolar chegarasiga yetdingiz.",
     "videoType": "Faqat video fayli yuklanadi (MP4, MOV, WebM).",
     "videoUrl": "Video havolasi YouTube, Vimeo yoki https:// bilan boshlanadigan .mp4 fayl bo‘lishi kerak",
-    "servings": "Porsiyalar soni 1 dan 100 gacha bo‘lsin"
+    "servings": "Porsiyalar soni 1 dan 100 gacha bo‘lsin",
+    "badValue": "Bu qiymat noto‘g‘ri yoki juda katta"
   },
   "error": {
     "retry": "Qayta urinish",
@@ -867,7 +865,8 @@
     "signup": "Ro‘yxatdan o‘tish",
     "skip": "Asosiy tarkibga o‘tish",
     "terms": "Foydalanish shartlari",
-    "community": "Hamjamiyat"
+    "community": "Hamjamiyat",
+    "kitchenShort": "Oshxonam"
   },
   "notFound": {
     "cta": "Retseptlarga o‘tish",
@@ -1044,7 +1043,6 @@
     "validForHint": "Bo‘sh — muddatsiz"
   },
   "pw": {
-    "common": "Bu parol juda oddiy. Boshqasini tanlang.",
     "long": "Parol juda uzun (ko‘pi bilan 72 bayt)",
     "phone": "Parol telefon raqamingizni o‘z ichiga olmasin."
   },
@@ -1325,8 +1323,16 @@
       "publish": "Retseptni nashr eting",
       "recipe": "Birinchi retseptni yarating",
       "socials": "Ijtimoiy tarmoqlarni ulang",
-      "video": "Retseptga video qo‘shing"
-    }
+      "video": "Retseptga video qo‘shing",
+      "subscription": "Obuna narxini belgilang"
+    },
+    "del": {
+      "title": "Retsept o‘chirilsinmi?",
+      "text": "Retsept rasmlari, videolari, sharhlari va saqlanganlari bilan butunlay o‘chadi. Uni qaytarib bo‘lmaydi.",
+      "sold": "Bu retseptni sotib olganlar yoki buyurtma berganlar bor, shuning uchun uni o‘chirib bo‘lmaydi. Uni nashrdan olib qo‘yishingiz mumkin.",
+      "gone": "Retsept topilmadi."
+    },
+    "community": "Hamjamiyatim"
   },
   "time": {
     "daysAgo": "{count} kun oldin",
@@ -1362,7 +1368,18 @@
     "useLink": "Havolani qo‘llash",
     "video": "Video yuklash",
     "videoFail": "Videoni yuklab bo‘lmadi. Qayta urinib ko‘ring.",
-    "videoLink": "Yoki video havolasini kiriting"
+    "videoLink": "Yoki video havolasini kiriting",
+    "badLink": "Bu havolada rasm ochilmadi. Rasmning o‘ziga olib boradigan https:// havolasini qo‘ying yoki faylni yuklang.",
+    "shrinking": "Video siqilmoqda: {pct}%. Sahifani yopmang.",
+    "work": {
+      "unsupported": "Bu brauzer bu videoni siqa olmaydi. Chrome’ning yangi versiyasida oching yoki {mb} MB gacha MP4 yuklang.",
+      "tooLong": "Video juda uzun: {mb} MB gacha siqib bo‘lmadi. Uni qisqartiring yoki YouTube havolasini qo‘ying.",
+      "failed": "Videoni qayta ishlab bo‘lmadi. Boshqa fayl tanlang yoki qayta urinib ko‘ring."
+    },
+    "partFrom": "Boshlanishi",
+    "partTo": "Tugashi",
+    "partHint": "Videoning shu qadamga tegishli qismi, masalan 1:23 – 2:05.",
+    "partBad": "Vaqtni 1:23 ko‘rinishida yozing; tugashi boshlanishidan keyin bo‘lsin."
   },
   "admLogin": {
     "title": "Boshqaruv paneli",
@@ -1385,7 +1402,6 @@
     "join": "Telegram orqali obuna bo‘lish",
     "renew": "Yana bir oyga uzaytirish",
     "hint": "To‘lov to‘g‘ridan-to‘g‘ri {name} kartasiga. Bir oy amal qiladi, o‘zi uzaymaydi va pul avtomatik yechilmaydi.",
-    "orJoin": "Yoki {name} obunasi bilan barcha premium retseptlarni oching: {price} / oy",
     "mine": "Obunalarim",
     "err": {
       "unavailable": "Hozircha bu ijodkorga obuna bo‘lib bo‘lmaydi.",
@@ -1403,7 +1419,8 @@
       "enable": "Oylik obunani yoqish",
       "price": "Oylik narx, so‘m",
       "range": "{min} dan {max} so‘mgacha"
-    }
+    },
+    "allAccess": "Barcha premium retseptlar va yopiq hamjamiyat"
   },
   "comm": {
     "kind": {
@@ -1413,7 +1430,7 @@
       "announcement": "E’lon",
       "challenge": "Chellenj"
     },
-    "intro": "Har bir ijodkorning o‘z yopiq hamjamiyati bor: savol bering, natijangizni ko‘rsating, chellenjlarda qatnashing.",
+    "intro": "Har bir blogerning o‘z oilasi bor: yangi mavzu oching, savol bering, taomingizni ko‘rsating va bir-biringizga yordam bering.",
     "of": "{name} hamjamiyati",
     "mine": "Mening hamjamiyatlarim",
     "yours": "Sizniki",
@@ -1474,7 +1491,29 @@
       "bad": "Nimadir noto‘g‘ri. Sahifani yangilab, qayta urinib ko‘ring.",
       "members": "Buning uchun ruxsatingiz yo‘q.",
       "closed": "Bu chellenjga ish qabul qilish yakunlangan."
-    }
+    },
+    "newTopic": "Yangi mavzu",
+    "where": "Qaysi hamjamiyatga",
+    "reply": "Javob berish",
+    "replyLabel": "Javobingizni yozing",
+    "noComments": "Hali izoh yo‘q. Birinchi bo‘lib fikr bildiring!",
+    "sort": {
+      "label": "Tartib",
+      "new": "Yangi",
+      "top": "Eng yaxshi"
+    },
+    "about": "Hamjamiyat haqida",
+    "join": "Qo‘shilish",
+    "look": "Ko‘rish",
+    "rules": {
+      "title": "Oila qoidalari",
+      "1": "Bir-birimizga hurmat bilan yozamiz",
+      "2": "Oshpazlik va retseptlar haqida gaplashamiz",
+      "3": "Yangi kelganlarga yordam beramiz"
+    },
+    "recipesOf": "{name} retseptlari",
+    "ownerNoPrice": "Hamjamiyatingizga hali hech kim qo‘shila olmaydi. Oylik narxni belgilang va Telegramni ulang.",
+    "ownerSetPrice": "Obunani yoqish"
   },
   "imp": {
     "title": "Videodan retsept yaratish",
@@ -1482,7 +1521,7 @@
     "link": "YouTube havolasi",
     "go": "To‘ldirish",
     "upload": "Video yuklash",
-    "note": "Ochiq YouTube videosi yoki {mb} MB gacha fayl. Video qayta ishlash uchun Google Gemini’ga yuboriladi.",
+    "note": "Ochiq YouTube videosi yoki o‘z videongiz: {mb} MB dan kattasi avtomatik siqiladi va qadamlarga bo‘linadi. Video qayta ishlash uchun Google Gemini’ga yuboriladi.",
     "uploading": "Yuklanmoqda: {pct}%",
     "reading": "Video o‘qilmoqda. Bu bir necha daqiqa olishi mumkin, sahifani yopmang.",
     "cancel": "Bekor qilish",
@@ -1492,7 +1531,9 @@
       "servings": "Porsiyalar soni videoda aytilmagan.",
       "times": "Tayyorlash yoki pishirish vaqti to‘liq aytilmagan.",
       "kind": "Qiyinlik darajasi va toifani tekshiring.",
-      "amounts": "Miqdori aytilmagan: {list}"
+      "amounts": "Miqdori aytilmagan: {list}",
+      "moments": "Videodan vaqti topilmagan qadamlar: {list}. Vaqtini o‘zingiz kiriting.",
+      "clips": "Videosi kesilmagan qadamlar: {list}. Ularga videoni o‘zingiz yuklang."
     },
     "err": {
       "off": "Videodan import hozircha yoqilmagan.",
@@ -1501,6 +1542,7 @@
       "noRecipe": "Bu videoda retsept topilmadi.",
       "unreadable": "Videoni o‘qib bo‘lmadi. U ochiq ekanini tekshiring yoki fayl yuklang.",
       "busy": "Hozir videoni o‘qib bo‘lmadi. Birozdan keyin qayta urinib ko‘ring."
-    }
+    },
+    "cutting": "Video qadamlarga bo‘linmoqda: {n} / {total}. Sahifani yopmang."
   }
 }

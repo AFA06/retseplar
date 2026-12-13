@@ -10,7 +10,7 @@ import { useLocale, useT } from "@/i18n/client";
 import { UNIT_SUGGESTIONS } from "@/lib/kitchen-words";
 import { RECIPE_CATEGORIES, type RecipeCategory } from "@/lib/categories";
 import { estimateNutrition } from "@/lib/nutrition";
-import type { RecipeInput } from "@/lib/recipe-schema";
+import { recipeProblems, type RecipeInput } from "@/lib/recipe-schema";
 import { maxMegabytes } from "@/lib/media";
 import { discardMedia } from "@/lib/media-upload";
 import { parseVideoUrl } from "@/lib/video";
@@ -85,7 +85,7 @@ export const EMPTY_RECIPE: EditorInitial = {
 };
 
 const field =
-  "w-full min-h-12 rounded-xl border border-amber-300 bg-amber-100 px-4 py-2.5 text-amber-950 placeholder:text-amber-500 focus:border-amber-950 focus:outline-none";
+  "w-full min-h-12 rounded-xl border border-amber-300 bg-amber-100 px-4 py-2.5 text-amber-950 placeholder:text-amber-500 focus:border-amber-950 focus:outline-none aria-invalid:border-red-700 aria-invalid:bg-red-600/10 aria-invalid:ring-1 aria-invalid:ring-red-700";
 const label = "block text-sm font-medium text-amber-950";
 
 const NUTRITION_FIELDS = [
@@ -242,6 +242,39 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
 
   const video = v.videoUrl.trim() ? parseVideoUrl(v.videoUrl) : undefined;
 
+  /* what is wrong or missing, by field: shown in red after the first try to save, and gone as soon as it is fixed */
+  const formRef = React.useRef<HTMLFormElement>(null);
+  const [showProblems, setShowProblems] = React.useState(false);
+  const problems = showProblems ? recipeProblems(toInput(v)) : new Map<string, string>();
+  const bad = (path: string) => (problems.has(path) ? { "aria-invalid": true, "aria-describedby": `bad-${path}` } : {});
+  const badNote = (path: string) =>
+    problems.has(path) && (
+      <p id={`bad-${path}`} className="mt-1 text-sm font-medium text-red-700">
+        {t(problems.get(path)!)}
+      </p>
+    );
+  const hasProblem = (...prefixes: string[]) => [...problems.keys()].some((path) => prefixes.some((p) => path === p || path.startsWith(`${p}.`)));
+  const problemPlaces = [
+    { text: t("ed.title"), paths: ["title"] },
+    { text: t("ed.description"), paths: ["description"] },
+    { text: t("ed.sec.numbers"), paths: ["servings", "prepTimeMinutes", "cookTimeMinutes"] },
+    { text: t("ed.tags"), paths: ["tags"] },
+    { text: t("ed.coverPhoto"), paths: ["coverUrl"] },
+    { text: t("ed.gallery"), paths: ["galleryUrls"] },
+    { text: t("ed.video"), paths: ["videoUrl"] },
+    { text: t("ed.ingredients"), paths: ["ingredients"] },
+    { text: t("ed.nutrition"), paths: NUTRITION_FIELDS.map((n) => n.key) },
+    ...v.steps.map((_, i) => ({ text: t("ed.stepN", { n: i + 1 }), paths: [`steps.${i}`] })),
+    { text: t("ed.price"), paths: ["priceAmount"] },
+  ].filter((place) => hasProblem(...place.paths));
+  /** Brings a red field into view; without a path, the first one on the page. */
+  const goToProblem = (paths?: string[]) => {
+    const marked = [...(formRef.current?.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-invalid]') ?? [])];
+    const target = marked.find((el) => !paths || paths.some((p) => `${el.getAttribute("aria-describedby")?.slice(4) ?? el.dataset.invalid}.`.startsWith(`${p}.`)));
+    target?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (target?.matches("input, textarea, select")) target.focus({ preventScroll: true });
+  };
+
   /* readiness: what a reader needs before the recipe is worth publishing */
   const checks = [
     { key: "title", label: t("ed.check.title"), done: v.title.trim().length >= 3 && v.description.trim().length >= 10, required: true },
@@ -258,6 +291,15 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
 
   const submit = (publish: boolean) => {
     if (uploads > 0) return;
+    if (recipeProblems(toInput(v)).size > 0) {
+      setError(null);
+      setNotice(null);
+      setShowProblems(true);
+      // After the red marks are on the page.
+      setTimeout(() => goToProblem(), 50);
+      return;
+    }
+    setShowProblems(false);
     startTransition(async () => {
       setError(null);
       setNotice(null);
@@ -278,6 +320,8 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
 
   return (
     <form
+      ref={formRef}
+      noValidate
       className={cn("grid items-start gap-8", sidebar && "xl:grid-cols-[minmax(0,1fr)_21rem]")}
       onSubmit={(e) => {
         e.preventDefault();
@@ -289,25 +333,30 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
         <Section n={1} title={t("profile.basics")}>
           <div>
             <label htmlFor="title" className={label}>{t("ed.title")}</label>
-            <input id="title" className={cn(field, "mt-1.5 text-lg")} value={v.title} maxLength={120} onChange={(e) => set("title", e.target.value)} />
+            <input {...bad("title")} id="title" className={cn(field, "mt-1.5 text-lg")} value={v.title} maxLength={120} onChange={(e) => set("title", e.target.value)} />
+            {badNote("title")}
           </div>
           <div>
             <label htmlFor="description" className={label}>{t("ed.description")}</label>
-            <textarea id="description" rows={3} className={cn(field, "mt-1.5")} value={v.description} maxLength={600} onChange={(e) => set("description", e.target.value)} />
+            <textarea {...bad("description")} id="description" rows={3} className={cn(field, "mt-1.5")} value={v.description} maxLength={600} onChange={(e) => set("description", e.target.value)} />
+            {badNote("description")}
             <p className="mt-1 text-xs text-amber-600 tabular-nums">{v.description.length} / 600</p>
           </div>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <div>
               <label htmlFor="servings" className={label}>{t("ed.servings")}</label>
-              <input id="servings" type="number" min={1} className={cn(field, "mt-1.5")} value={v.servings} onChange={(e) => set("servings", e.target.value)} />
+              <input {...bad("servings")} id="servings" type="number" min={1} className={cn(field, "mt-1.5")} value={v.servings} onChange={(e) => set("servings", e.target.value)} />
+              {badNote("servings")}
             </div>
             <div>
               <label htmlFor="prep" className={label}>{t("ed.prepMin")}</label>
-              <input id="prep" type="number" min={0} className={cn(field, "mt-1.5")} value={v.prepTimeMinutes} onChange={(e) => set("prepTimeMinutes", e.target.value)} />
+              <input {...bad("prepTimeMinutes")} id="prep" type="number" min={0} className={cn(field, "mt-1.5")} value={v.prepTimeMinutes} onChange={(e) => set("prepTimeMinutes", e.target.value)} />
+              {badNote("prepTimeMinutes")}
             </div>
             <div>
               <label htmlFor="cook" className={label}>{t("ed.cookMin")}</label>
-              <input id="cook" type="number" min={0} className={cn(field, "mt-1.5")} value={v.cookTimeMinutes} onChange={(e) => set("cookTimeMinutes", e.target.value)} />
+              <input {...bad("cookTimeMinutes")} id="cook" type="number" min={0} className={cn(field, "mt-1.5")} value={v.cookTimeMinutes} onChange={(e) => set("cookTimeMinutes", e.target.value)} />
+              {badNote("cookTimeMinutes")}
             </div>
             <div>
               <label htmlFor="difficulty" className={label}>{t("recipes.filterDifficulty")}</label>
@@ -329,7 +378,8 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
             </div>
             <div>
               <label htmlFor="tags" className={label}>{t("ed.tags")}</label>
-              <input id="tags" className={cn(field, "mt-1.5")} value={v.tags} placeholder={t("ed.tagsPlaceholder")} onChange={(e) => set("tags", e.target.value)} />
+              <input {...bad("tags")} id="tags" className={cn(field, "mt-1.5")} value={v.tags} placeholder={t("ed.tagsPlaceholder")} onChange={(e) => set("tags", e.target.value)} />
+              {badNote("tags")}
             </div>
           </div>
         </Section>
@@ -338,9 +388,10 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
         <Section n={2} title={t("ed.sec.media")} note={t("ed.coverHint")}>
           <div>
             <p className={label}>{t("ed.coverPhoto")}</p>
-            <div className="mt-2 max-w-xl">
+            <div data-invalid={problems.has("coverUrl") ? "coverUrl" : undefined} className={cn("mt-2 max-w-xl", problems.has("coverUrl") && "rounded-2xl outline-2 outline-offset-4 outline-red-700")}>
               <ImageUploader value={v.coverUrl} onChange={(url) => set("coverUrl", url)} label={t("ed.coverPhoto")} />
             </div>
+            {problems.has("coverUrl") && <div className="pt-2">{badNote("coverUrl")}</div>}
           </div>
 
           <div>
@@ -371,7 +422,7 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
               {t("ed.video")}
             </label>
             <input
-              id="video"
+              {...bad("videoUrl")} id="video"
               type="url"
               inputMode="url"
               placeholder="https://youtu.be/…"
@@ -379,6 +430,7 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
               value={v.videoUrl}
               onChange={(e) => set("videoUrl", e.target.value)}
             />
+            {badNote("videoUrl")}
             <p className="mt-1.5 text-sm text-amber-600">{t("ed.videoHint")}</p>
             {v.videoUrl.trim() !== "" && (
               <p role="status" className={cn("mt-1.5 text-sm font-medium", video ? "text-sage-700" : "text-red-700")}>
@@ -404,19 +456,22 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
           </datalist>
           <div className="space-y-3">
             {v.ingredients.map((ing, i) => (
-              <div key={i} className="grid grid-cols-[1fr_5rem_5rem] items-end gap-2 sm:grid-cols-[2rem_1fr_6rem_6rem_auto]">
-                <span className="hidden pb-3 text-center font-serif text-lg text-amber-600 sm:block">{i + 1}</span>
+              <div key={i} className="grid grid-cols-[1fr_5rem_5rem] items-start gap-2 sm:grid-cols-[2rem_1fr_6rem_6rem_auto]">
+                <span className="hidden pt-3 text-center font-serif text-lg text-amber-600 sm:block">{i + 1}</span>
                 <div className="col-span-3 sm:col-span-1">
                   <label className="sr-only" htmlFor={`ing-name-${i}`}>{t("ed.ingName", { n: i + 1 })}</label>
-                  <input id={`ing-name-${i}`} className={field} placeholder={t("ed.namePh")} value={ing.name} onChange={(e) => setIngredient(i, { name: e.target.value })} />
+                  <input {...bad(`ingredients.${i}.name`)} id={`ing-name-${i}`} className={field} placeholder={t("ed.namePh")} value={ing.name} onChange={(e) => setIngredient(i, { name: e.target.value })} />
+                  {badNote(`ingredients.${i}.name`)}
                 </div>
                 <div>
                   <label className="sr-only" htmlFor={`ing-qty-${i}`}>{t("ed.qtyPh")}</label>
-                  <input id={`ing-qty-${i}`} className={field} placeholder={t("ed.qtyPh")} value={ing.quantity} onChange={(e) => setIngredient(i, { quantity: e.target.value })} />
+                  <input {...bad(`ingredients.${i}.quantity`)} id={`ing-qty-${i}`} className={field} placeholder={t("ed.qtyPh")} value={ing.quantity} onChange={(e) => setIngredient(i, { quantity: e.target.value })} />
+                  {badNote(`ingredients.${i}.quantity`)}
                 </div>
                 <div>
                   <label className="sr-only" htmlFor={`ing-unit-${i}`}>{t("ed.unitPh")}</label>
-                  <input id={`ing-unit-${i}`} list="ing-units" className={field} placeholder={t("ed.unitPh")} value={ing.unit} onChange={(e) => setIngredient(i, { unit: e.target.value })} />
+                  <input {...bad(`ingredients.${i}.unit`)} id={`ing-unit-${i}`} list="ing-units" className={field} placeholder={t("ed.unitPh")} value={ing.unit} onChange={(e) => setIngredient(i, { unit: e.target.value })} />
+                  {badNote(`ingredients.${i}.unit`)}
                 </div>
                 <div className="col-span-3 flex gap-1 sm:col-span-1">
                   <Button type="button" size="sm" variant="ghost" aria-label={t("ed.up")} disabled={i === 0} onClick={() => reorderIngredients(move(v.ingredients, i, -1), (n) => (n === i + 1 ? i : n === i ? i + 1 : n))}>↑</Button>
@@ -447,7 +502,8 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
               {NUTRITION_FIELDS.map(({ key, text }) => (
                 <div key={key}>
                   <label htmlFor={key} className="block text-xs text-amber-600">{t(text)}</label>
-                  <input id={key} type="number" min={0} className={field} value={v[key]} onChange={(e) => set(key, e.target.value)} />
+                  <input {...bad(key)} id={key} type="number" min={0} className={field} value={v[key]} onChange={(e) => set(key, e.target.value)} />
+                  {badNote(key)}
                 </div>
               ))}
             </div>
@@ -464,7 +520,7 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
             {v.steps.map((s, i) => {
               const picked = parsePositions(s.ingredientPositions);
               return (
-                <fieldset key={s.key} className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
+                <fieldset key={s.key} className={cn("rounded-2xl border bg-amber-50 p-4 sm:p-5", hasProblem(`steps.${i}`) ? "border-red-700" : "border-amber-200")}>
                   <legend className="flex items-center gap-2 px-2 font-serif text-lg font-semibold text-amber-950">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-clay-400 text-sm text-amber-50">{i + 1}</span>
                     {t("ed.stepN", { n: i + 1 })}
@@ -503,11 +559,13 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
                   <div className="mt-4 space-y-4">
                     <div>
                       <label className={label} htmlFor={`st-title-${i}`}>{t("ed.title")}</label>
-                      <input id={`st-title-${i}`} className={cn(field, "mt-1.5")} value={s.title} onChange={(e) => setStep(i, { title: e.target.value })} />
+                      <input {...bad(`steps.${i}.title`)} id={`st-title-${i}`} className={cn(field, "mt-1.5")} value={s.title} onChange={(e) => setStep(i, { title: e.target.value })} />
+                      {badNote(`steps.${i}.title`)}
                     </div>
                     <div>
                       <label className={label} htmlFor={`st-ins-${i}`}>{t("ed.instruction")}</label>
-                      <textarea id={`st-ins-${i}`} rows={3} className={cn(field, "mt-1.5")} value={s.instruction} onChange={(e) => setStep(i, { instruction: e.target.value })} />
+                      <textarea {...bad(`steps.${i}.instruction`)} id={`st-ins-${i}`} rows={3} className={cn(field, "mt-1.5")} value={s.instruction} onChange={(e) => setStep(i, { instruction: e.target.value })} />
+                      {badNote(`steps.${i}.instruction`)}
                     </div>
                   </div>
 
@@ -536,11 +594,13 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
                         <Clock className="h-4 w-4 text-amber-700" aria-hidden="true" />
                         {t("ed.timerMin")}
                       </label>
-                      <input id={`st-timer-${i}`} type="number" min={0} className={cn(field, "mt-1.5")} value={s.timerMinutes} onChange={(e) => setStep(i, { timerMinutes: e.target.value })} />
+                      <input {...bad(`steps.${i}.timerMinutes`)} id={`st-timer-${i}`} type="number" min={0} className={cn(field, "mt-1.5")} value={s.timerMinutes} onChange={(e) => setStep(i, { timerMinutes: e.target.value })} />
+                      {badNote(`steps.${i}.timerMinutes`)}
                     </div>
                     <div>
                       <label className={label} htmlFor={`st-temp-${i}`}>{t("ed.temp")}</label>
-                      <input id={`st-temp-${i}`} type="number" min={0} className={cn(field, "mt-1.5")} value={s.temperatureCelsius} onChange={(e) => setStep(i, { temperatureCelsius: e.target.value })} />
+                      <input {...bad(`steps.${i}.temperatureCelsius`)} id={`st-temp-${i}`} type="number" min={0} className={cn(field, "mt-1.5")} value={s.temperatureCelsius} onChange={(e) => setStep(i, { temperatureCelsius: e.target.value })} />
+                      {badNote(`steps.${i}.temperatureCelsius`)}
                     </div>
                   </div>
 
@@ -573,7 +633,8 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
 
                   <div className="mt-4">
                     <label className={label} htmlFor={`st-tip-${i}`}>{t("ed.tipOptional")}</label>
-                    <input id={`st-tip-${i}`} className={cn(field, "mt-1.5")} value={s.tip} onChange={(e) => setStep(i, { tip: e.target.value })} />
+                    <input {...bad(`steps.${i}.tip`)} id={`st-tip-${i}`} className={cn(field, "mt-1.5")} value={s.tip} onChange={(e) => setStep(i, { tip: e.target.value })} />
+                    {badNote(`steps.${i}.tip`)}
                   </div>
 
                   <div className="mt-4 flex flex-wrap gap-1 border-t border-amber-200 pt-3">
@@ -627,7 +688,8 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
             <>
               <div className="max-w-xs">
                 <label htmlFor="price" className={label}>{t("ed.price")}</label>
-                <input id="price" type="number" min={1} className={cn(field, "mt-1.5")} value={v.priceAmount} onChange={(e) => set("priceAmount", e.target.value)} />
+                <input {...bad("priceAmount")} id="price" type="number" min={1} className={cn(field, "mt-1.5")} value={v.priceAmount} onChange={(e) => set("priceAmount", e.target.value)} />
+                {badNote("priceAmount")}
                 <p className="mt-2 text-xs text-amber-600">{t("ed.premiumNote")}</p>
               </div>
               <div>
@@ -653,6 +715,20 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
 
         <div className="sticky bottom-0 z-10 space-y-2 rounded-t-2xl border-t border-amber-200 bg-amber-50/95 px-1 py-4 backdrop-blur">
           {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+          {problemPlaces.length > 0 && (
+            <div role="alert" className="text-sm text-red-700">
+              <p className="font-semibold">{t("ed.fixRed")}</p>
+              <ul className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1">
+                {problemPlaces.map((place) => (
+                  <li key={place.text} className="shrink-0">
+                    <button type="button" onClick={() => goToProblem(place.paths)} className="h-9 rounded-full border border-red-700/50 bg-red-600/10 px-3 font-medium hover:border-red-700">
+                      {place.text}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {notice && <p role="status" className="text-sm font-medium text-sage-700">{notice}</p>}
           {uploads > 0 && <p role="status" className="text-sm font-medium text-amber-700">{t("ed.waitUploads")}</p>}
           <div className="flex flex-wrap gap-3">
@@ -703,10 +779,9 @@ export function RecipeEditor({ initial, save, basePath, sidebar = true, imported
             <ul className="mt-3 space-y-2">
               {checks.map((c) => (
                 <li key={c.key} className="flex items-center gap-2.5 text-[0.95rem]">
-                  {c.done ? <Check className="h-5 w-5 shrink-0 text-sage-600" strokeWidth={3} aria-hidden="true" /> : <Circle className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" />}
-                  <span className={c.done ? "text-amber-950" : "text-amber-600"}>
+                  {c.done ? <Check className="h-5 w-5 shrink-0 text-sage-600" strokeWidth={3} aria-hidden="true" /> : <Circle className={cn("h-5 w-5 shrink-0", showProblems && c.required ? "text-red-700" : "text-amber-400")} aria-hidden="true" />}
+                  <span className={c.done ? "text-amber-950" : showProblems && c.required ? "font-medium text-red-700" : "text-amber-600"}>
                     {c.label}
-                    {!c.required && <span className="ml-1.5 text-xs text-amber-500">· {t("ed.optional")}</span>}
                   </span>
                 </li>
               ))}

@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { isCurrent } from "@/components/layout/NavLinks";
 import { useT } from "@/i18n/client";
+import { cn } from "@/lib/utils";
 
 interface Item {
   label: string;
@@ -11,6 +14,9 @@ interface Item {
 
 export function MobileMenu({ items, children }: { items: Item[]; children?: React.ReactNode }) {
   const t = useT();
+  const pathname = usePathname();
+  // The most exact match wins: on "create recipe" only that line is lit, not the studio above it.
+  const here = items.filter((i) => isCurrent(pathname, i.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const [open, setOpen] = React.useState(false);
   React.useEffect(() => {
     if (!open) return;
@@ -34,11 +40,12 @@ export function MobileMenu({ items, children }: { items: Item[]; children?: Reac
         </svg>
       </button>
       {open && (
-        <nav id="mobile-menu" aria-label={t("nav.mobile")} className="absolute left-0 right-0 top-16 border-b border-amber-200 bg-amber-50 px-5 pb-4" onClick={() => setOpen(false)}>
+        <nav id="mobile-menu" aria-label={t("nav.mobile")} className="absolute left-0 right-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-amber-200 bg-amber-50 px-5 pb-24" onClick={() => setOpen(false)}>
           <ul className="divide-y divide-amber-200">
             {items.map((i) => (
               <li key={i.href}>
-                <Link href={i.href} className="block py-4 text-lg font-medium text-amber-950">
+                <Link href={i.href} aria-current={here === i.href ? "page" : undefined} className={cn("flex items-center gap-3 py-4 text-lg", here === i.href ? "font-semibold text-amber-800" : "font-medium text-amber-950")}>
+                  {here === i.href && <span className="h-6 w-1 rounded-full bg-clay-400" aria-hidden="true" />}
                   {i.label}
                 </Link>
               </li>

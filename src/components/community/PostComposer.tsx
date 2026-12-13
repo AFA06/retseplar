@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Camera, X } from "lucide-react";
+import { Camera, Plus, X } from "lucide-react";
 import { createPost, type PostInput } from "@/app/community/actions";
+import { Avatar } from "@/components/community/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useT } from "@/i18n/client";
 import { resizeToJpeg } from "@/lib/image-resize";
@@ -15,7 +16,10 @@ const MAX_BASE64 = 700_000;
 const field = "w-full rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-amber-950 placeholder:text-amber-500 focus:border-amber-950 focus:outline-none";
 
 interface Props {
-  creatorId: string;
+  /** The community the post goes to, or several to choose from. */
+  communities: { id: string; name: string }[];
+  /** Who is writing, for the closed form's avatar. */
+  me: { name: string; avatarUrl?: string | null };
   canModerate: boolean;
   recipes: { id: string; title: string }[];
   /** Set on a challenge's page: the post becomes an entry to it. */
@@ -25,11 +29,12 @@ interface Props {
 }
 
 /** Writes a post. Closed to one line until it is needed. */
-export function PostComposer({ creatorId, canModerate, recipes, challengeId, shareRecipeId }: Props) {
+export function PostComposer({ communities, me, canModerate, recipes, challengeId, shareRecipeId }: Props) {
   const t = useT();
   const router = useRouter();
   const kinds: Kind[] = canModerate ? ["discussion", "question", "result", "announcement", "challenge"] : ["discussion", "question", "result"];
   const [open, setOpen] = React.useState(!!shareRecipeId);
+  const [creatorId, setCreatorId] = React.useState(communities[0].id);
   const [kind, setKind] = React.useState<Kind>(challengeId || shareRecipeId ? "result" : "discussion");
   const [title, setTitle] = React.useState("");
   const [body, setBody] = React.useState("");
@@ -42,8 +47,10 @@ export function PostComposer({ creatorId, canModerate, recipes, challengeId, sha
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="w-full rounded-[1.75rem] border border-dashed border-amber-400 px-6 py-5 text-left text-amber-600 hover:border-amber-950 hover:text-amber-950">
-        {challengeId ? t("comm.enter") : t("comm.start")}
+      <button type="button" onClick={() => setOpen(true)} className="group flex w-full items-center gap-3 rounded-3xl border border-amber-200 bg-amber-100/50 p-3 text-left sm:p-4">
+        <Avatar name={me.name} src={me.avatarUrl} />
+        <span className="min-w-0 flex-1 truncate rounded-full border border-amber-300 bg-amber-50 px-4 py-2.5 text-amber-600 group-hover:border-amber-950">{challengeId ? t("comm.enter") : t("comm.start")}</span>
+        <span className="hidden h-11 items-center gap-1.5 rounded-full bg-clay-400 px-4 text-sm font-semibold text-white sm:flex"><Plus className="h-4 w-4" aria-hidden="true" />{t("comm.newTopic")}</span>
       </button>
     );
   }
@@ -83,6 +90,14 @@ export function PostComposer({ creatorId, canModerate, recipes, challengeId, sha
             </button>
           ))}
         </div>
+      )}
+      {communities.length > 1 && (
+        <label className="block text-sm font-medium text-amber-950">
+          {t("comm.where")}
+          <select value={creatorId} onChange={(e) => setCreatorId(e.target.value)} className={cn(field, "mt-1.5 font-normal")}>
+            {communities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </label>
       )}
       <input value={title} onChange={(e) => setTitle(e.target.value)} required minLength={3} maxLength={140} aria-label={t("comm.titleLabel")} placeholder={t("comm.titleLabel")} className={cn(field, "text-lg")} />
       <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} maxLength={5000} aria-label={t("comm.bodyLabel")} placeholder={t("comm.bodyLabel")} className={field} />

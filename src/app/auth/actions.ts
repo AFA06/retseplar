@@ -8,7 +8,6 @@ import { after } from "next/server";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { checkPassword, normalizeEmail, parseIdentifier } from "@/lib/auth-rules";
-import { parseInternational } from "@/lib/phone";
 import { getT } from "@/i18n/server";
 import { createSession, destroyAllSessions, destroySession } from "@/server/auth";
 import { TTL_MINUTES, createChallenge, getOpenChallenge, resendChallenge, verifyChallenge } from "@/server/challenges";
@@ -39,9 +38,10 @@ const text = (formData: FormData, name: string, max = 300) => {
 };
 
 /** Signups allowed from one address, and from everywhere together, so bots cannot flood the database. */
-const SIGNUPS_PER_ADDRESS_HOUR = 5;
-const SIGNUPS_PER_ADDRESS_DAY = 15;
-const SIGNUPS_ANYWHERE_PER_10_MIN = 60;
+// One address is often a whole room: a workshop on one Wi-Fi, or many phones behind one mobile operator.
+const SIGNUPS_PER_ADDRESS_HOUR = 100;
+const SIGNUPS_PER_ADDRESS_DAY = 300;
+const SIGNUPS_ANYWHERE_PER_10_MIN = 150;
 
 /* ───────────── Sign-in ───────────── */
 
@@ -76,8 +76,6 @@ export async function logout() {
 
 const signupSchema = z.object({
   firstName: z.string().trim().min(1, "auth.err.firstName").max(40),
-  lastName: z.string().trim().min(1, "auth.err.lastName").max(40),
-  phone: z.string().max(40),
   email: z.string().trim().max(254),
   password: z.string().max(200),
 });
@@ -89,20 +87,15 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
   if (text(formData, "hp_contact") !== "") return { error: t(TOO_MANY) };
   const parsed = signupSchema.safeParse({
     firstName: formData.get("firstName") ?? "",
-    lastName: formData.get("lastName") ?? "",
-    phone: formData.get("phone") ?? "",
     email: formData.get("email") ?? "",
     password: formData.get("password") ?? "",
   });
   if (!parsed.success) return { error: t(parsed.error.issues[0].message) };
   if (formData.get("terms") !== "yes") return { error: t("auth.err.terms") };
-  const intl = parseInternational(parsed.data.phone);
-  if (!intl) return { error: t("acct.err.phone") };
-  const phone = intl.phone;
-  // Optional: the only way to get a password reset code.
-  const email = parsed.data.email ? normalizeEmail(parsed.data.email) : null;
-  if (parsed.data.email && !email) return { error: t("auth.err.email") };
-  const weak = checkPassword(parsed.data.password, phone);
+  // The sign-in name, and the only way to get a password reset code.
+  const email = normalizeEmail(parsed.data.email);
+  if (!email) return { error: t("auth.err.email") };
+  const weak = checkPassword(parsed.data.password);
   if (weak) return { error: t(weak) };
 
   const ip = await clientKey();
@@ -112,23 +105,19 @@ export async function signup(_: AuthState, formData: FormData): Promise<AuthStat
     (await allow("signup-all", "all", SIGNUPS_ANYWHERE_PER_10_MIN, 10 * WINDOW.minute));
   if (!withinLimits) return { error: t(TOO_MANY) };
 
-  const [phoneTaken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
-  if (phoneTaken) return { error: t("auth.a.phoneExists") };
-  if (email) {
-    const [emailTaken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
-    if (emailTaken) return { error: t("auth.err.exists") };
-  }
+  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
+  if (taken) return { error: t("auth.err.exists") };
 
   try {
-    // Nothing is marked as verified: neither the phone nor the email has been proven by a code.
+    // The email is not marked as verified: no code has proven it.
     const [user] = await db
       .insert(schema.users)
-      .values({ name: `${parsed.data.firstName} ${parsed.data.lastName}`, phone, email, passwordHash: await bcrypt.hash(parsed.data.password, 12) })
+      .values({ name: parsed.data.firstName, email, passwordHash: await bcrypt.hash(parsed.data.password, 12) })
       .returning({ id: schema.users.id });
     await createSession(user.id);
   } catch {
-    // Someone else signed up with this number or email a moment earlier.
-    return { error: t("auth.a.phoneExists") };
+    // Someone else signed up with this email a moment earlier.
+    return { error: t("auth.err.exists") };
   }
   redirect(safeNext(formData.get("next")));
 }

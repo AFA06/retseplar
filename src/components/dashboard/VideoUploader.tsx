@@ -6,7 +6,9 @@ import { FileVideo } from "@/components/recipe/FileVideo";
 import { useT } from "@/i18n/client";
 import { MEDIA_RULES, maxMegabytes } from "@/lib/media";
 import { UploadError, discardMedia, uploadMedia } from "@/lib/media-upload";
-import { parseVideoUrl } from "@/lib/video";
+import { formatClock } from "@/lib/format";
+import { parseClock, parseVideoUrl, readYoutubePart, youtubePartUrl } from "@/lib/video";
+import { VideoWorkError, compressVideo, needsCompression } from "@/lib/video-process";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -17,12 +19,13 @@ interface Props {
   onBusy?: (busy: boolean) => void;
 }
 
-type Upload = { file: File; state: "sending" | "checking" | "failed"; progress: number; error?: string };
+type Upload = { file: File; state: "shrinking" | "sending" | "checking" | "failed"; progress: number; error?: string };
 
 /**
  * Pick or drop a short clip, or paste a link to one. The file goes straight from the browser to
  * file storage; the creator sees how far along it is, can cancel, and can try again without picking
- * the file a second time. It only counts once the server has checked what arrived.
+ * the file a second time. It only counts once the server has checked what arrived. A file over the
+ * size limit is made smaller in the browser first.
  */
 export function VideoUploader({ value, onChange, label, onBusy }: Props) {
   const t = useT();
@@ -46,10 +49,11 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
     const abort = new AbortController();
     running.current = abort;
     setError(null);
-    setUpload({ file, state: "sending", progress: 0 });
+    setUpload({ file, state: needsCompression(file) ? "shrinking" : "sending", progress: 0 });
     onBusy?.(true);
     try {
-      const url = await uploadMedia("video", file, {
+      const ready = await compressVideo(file, { signal: abort.signal, onProgress: (progress) => setUpload({ file, state: "shrinking", progress }) });
+      const url = await uploadMedia("video", ready, {
         signal: abort.signal,
         onProgress: (progress) => setUpload({ file, state: "sending", progress }),
         onChecking: () => setUpload({ file, state: "checking", progress: 1 }),
@@ -59,9 +63,9 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
     } catch (problem) {
       if (abort.signal.aborted) setUpload(null);
       // What the server refused will be refused again; anything else is worth another try with the same file.
-      else if (problem instanceof UploadError) {
+      else if (problem instanceof UploadError || problem instanceof VideoWorkError) {
         setUpload(null);
-        setError(problem.message);
+        setError(problem instanceof UploadError ? problem.message : t(`up.work.${problem.reason}`, { mb: maxMegabytes("video") }));
       } else setUpload({ file, state: "failed", progress: 0, error: t("up.videoFail") });
     } finally {
       if (running.current === abort) running.current = null;
@@ -71,9 +75,8 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
 
   const take = (file: File | undefined) => {
     if (input.current) input.current.value = "";
-    if (!file || upload?.state === "sending" || upload?.state === "checking") return;
+    if (!file || (upload && upload.state !== "failed")) return;
     if (!MEDIA_RULES.video.types.includes(file.type)) return setError(t("err.videoType"));
-    if (file.size > MEDIA_RULES.video.maxBytes) return setError(t("err.videoBig", { mb: maxMegabytes("video") }));
     void send(file);
   };
 
@@ -99,7 +102,7 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
       ) : upload ? (
         <div className={cn(box, "border-amber-300 bg-amber-100")}>
           <p className="text-sm font-semibold text-amber-950 tabular-nums" role="status">
-            {upload.state === "checking" ? t("up.checking") : `${t("dialog.loading")} ${percent}%`}
+            {upload.state === "checking" ? t("up.checking") : upload.state === "shrinking" ? t("up.shrinking", { pct: percent }) : `${t("dialog.loading")} ${percent}%`}
           </p>
           <div className="h-2 w-full max-w-40 overflow-hidden rounded-full bg-amber-300" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={label ?? t("up.video")}>
             <div className="h-full rounded-full bg-amber-700 transition-[width]" style={{ width: `${percent}%` }} />
@@ -143,6 +146,7 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
       )}
 
       {error && <p role="alert" className="mt-2 text-sm font-medium text-red-700">{error}</p>}
+      {value && !upload && <PartFields key={readYoutubePart(value)?.id ?? ""} value={value} onChange={onChange} />}
 
       {!upload && !value && (
         <div className="mt-2">
@@ -179,6 +183,37 @@ export function VideoUploader({ value, onChange, label, onBusy }: Props) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** On a YouTube link: which part of the video belongs to this step, from and to, typed as 1:23. */
+function PartFields({ value, onChange }: { value: string; onChange: (url: string) => void }) {
+  const t = useT();
+  const part = readYoutubePart(value);
+  const [from, setFrom] = React.useState(part ? formatClock(part.start) : "");
+  const [to, setTo] = React.useState(part?.end ? formatClock(part.end) : "");
+  if (!part) return null;
+  const start = parseClock(from);
+  const end = to.trim() === "" ? null : parseClock(to);
+  const bad = start === null || (to.trim() !== "" && (end === null || end <= start));
+  const apply = () => {
+    if (!bad) onChange(youtubePartUrl(part.id, start, end));
+  };
+  const input = cn("mt-1 h-11 w-full rounded-xl border bg-amber-100 px-3 text-center tabular-nums text-amber-950 focus:outline-none", bad ? "border-red-700" : "border-amber-300 focus:border-amber-950");
+  return (
+    <div className="mt-2">
+      <div className="grid grid-cols-2 gap-2">
+        <label className="text-xs text-amber-600">
+          {t("up.partFrom")}
+          <input inputMode="text" value={from} onChange={(e) => setFrom(e.target.value)} onBlur={apply} placeholder="1:23" aria-invalid={bad} className={input} />
+        </label>
+        <label className="text-xs text-amber-600">
+          {t("up.partTo")}
+          <input inputMode="text" value={to} onChange={(e) => setTo(e.target.value)} onBlur={apply} placeholder="2:05" aria-invalid={bad} className={input} />
+        </label>
+      </div>
+      <p className={cn("mt-1 text-xs", bad ? "text-red-700" : "text-amber-600")}>{bad ? t("up.partBad") : t("up.partHint")}</p>
     </div>
   );
 }

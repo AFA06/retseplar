@@ -12,7 +12,7 @@ import { destroyAllSessions, getCurrentUser, type CurrentUser } from "@/server/a
 import { listRecipeMedia, removeAssets } from "@/server/media";
 import { persistRecipe } from "@/server/recipe-write";
 import { getStorage } from "@/server/storage";
-import { normalizePhone } from "@/lib/profile";
+import { normalizeEmail } from "@/lib/auth-rules";
 import { TELEGRAM_PATTERN, normalizeTelegram } from "@/server/orders";
 import { recipeInputSchema, slugify, type RecipeInput } from "@/lib/recipe-schema";
 
@@ -136,7 +136,7 @@ export interface NewBloggerState {
 }
 
 /**
- * Adds a blogger in one step: their sign-in account (phone + temporary password, role "creator") and their
+ * Adds a blogger in one step: their sign-in account (email + temporary password, role "creator") and their
  * public profile, linked together. The password is returned once and must be changed at first sign-in.
  */
 export async function createBlogger(_: NewBloggerState, formData: FormData): Promise<NewBloggerState> {
@@ -145,17 +145,17 @@ export async function createBlogger(_: NewBloggerState, formData: FormData): Pro
   const parsed = parseCreator(formData);
   if (!parsed.success) return { error: t(parsed.error.issues[0].message) };
   const d = parsed.data;
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  if (!phone) return { error: t("adm.login.badPhone") };
-  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
-  if (taken) return { error: t("adm.login.phoneTaken") };
+  const email = normalizeEmail(String(formData.get("email") ?? ""));
+  if (!email) return { error: t("adm.login.badEmail") };
+  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
+  if (taken) return { error: t("adm.login.emailTaken") };
   const slug = d.slug || slugify(d.name) || "bloger";
   if (await slugTaken(slug)) return { error: t("adm.err.slugTaken") };
 
   const password = temporaryPassword();
   const [user] = await db
     .insert(schema.users)
-    .values({ name: d.name, phone, phoneVerifiedAt: new Date(), passwordHash: await bcrypt.hash(password, 12), mustChangePassword: true, role: "creator" })
+    .values({ name: d.name, email, passwordHash: await bcrypt.hash(password, 12), mustChangePassword: true, role: "creator" })
     .returning({ id: schema.users.id });
   try {
     const [row] = await db
@@ -163,7 +163,7 @@ export async function createBlogger(_: NewBloggerState, formData: FormData): Pro
       .values({ ...d, slug, userId: user.id, bio: d.bio || null, avatarUrl: d.avatarUrl || null, telegramUsername: d.telegramUsername || null })
       .returning({ id: schema.creators.id });
     refreshPublic();
-    return { created: { creatorId: row.id, name: d.name, login: phone, password } };
+    return { created: { creatorId: row.id, name: d.name, login: email, password } };
   } catch {
     // No half-made bloggers: without a profile the account is removed again.
     await db.delete(schema.users).where(eq(schema.users.id, user.id));
@@ -205,7 +205,7 @@ async function setTemporaryPassword(userId: string, passwordHash: string): Promi
     .where(eq(schema.users.id, userId))
     .returning({ phone: schema.users.phone, email: schema.users.email });
   await destroyAllSessions(userId);
-  return user ? (user.phone ?? user.email) : null;
+  return user ? (user.email ?? user.phone) : null;
 }
 
 /**
@@ -225,7 +225,7 @@ export async function issueTemporaryPassword(userId: string): Promise<FormState>
 }
 
 /**
- * Gives a creator a way to sign in. If the profile has no account yet, creates one from the phone number;
+ * Gives a creator a way to sign in. If the profile has no account yet, creates one from the email;
  * if it has, issues a new temporary password. The password is shown once and must be changed at first sign-in.
  */
 export async function issueCreatorLogin(creatorId: string, _: FormState, formData: FormData): Promise<FormState> {
@@ -243,18 +243,18 @@ export async function issueCreatorLogin(creatorId: string, _: FormState, formDat
     return { ok: t("adm.login.done", { login: login ?? "", password }) };
   }
 
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  if (!phone) return { error: t("adm.login.badPhone") };
-  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.phone, phone)).limit(1);
-  if (taken) return { error: t("adm.login.phoneTaken") };
+  const email = normalizeEmail(String(formData.get("email") ?? ""));
+  if (!email) return { error: t("adm.login.badEmail") };
+  const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)).limit(1);
+  if (taken) return { error: t("adm.login.emailTaken") };
 
   const [user] = await db
     .insert(schema.users)
-    .values({ name: creator.name, phone, phoneVerifiedAt: new Date(), passwordHash, mustChangePassword: true, role: "creator" })
+    .values({ name: creator.name, email, passwordHash, mustChangePassword: true, role: "creator" })
     .returning({ id: schema.users.id });
   await db.update(schema.creators).set({ userId: user.id }).where(eq(schema.creators.id, creatorId));
   revalidatePath("/admin", "layout");
-  return { ok: t("adm.login.done", { login: phone, password }) };
+  return { ok: t("adm.login.done", { login: email, password }) };
 }
 
 export async function setCreatorFlag(creatorId: string, flag: "isFoundingCreator" | "isFeatured", value: boolean): Promise<void> {
