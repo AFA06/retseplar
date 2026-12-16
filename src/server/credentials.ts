@@ -9,8 +9,8 @@ import { clientKey, keyedHash } from "@/server/security";
 type User = typeof schema.users.$inferSelect;
 
 /**
- * Where the sign-in happens. Admins sign in only on the hidden admin page and everyone else only on the
- * public one, so the public form never confirms that an admin account exists.
+ * Where the sign-in happens. Everyone, admins included, signs in on the public page; the old hidden admin page
+ * still works, for admin accounts only, with its stricter per-address limit.
  */
 export type SignInArea = "site" | "admin";
 
@@ -27,12 +27,12 @@ const LIMITS: Record<SignInArea, { perAccount: number; perAddress: number }> = {
 };
 const LOCK_WINDOW = WINDOW.hour;
 
-const allowedIn = (area: SignInArea, role: User["role"]) => (area === "admin" ? role === "admin" : role !== "admin");
+const allowedIn = (area: SignInArea, role: User["role"]) => area === "site" || role === "admin";
 
 /**
  * Checks an identifier and password for one sign-in area. Failures are counted per account and per address,
  * for known and unknown accounts alike, so a lock tells an attacker nothing about which accounts exist. While
- * locked the password is not even checked. An account from the other area is answered like a wrong password.
+ * locked the password is not even checked. On the admin page, an account that is not an admin is answered like a wrong password.
  */
 export async function checkSignIn(area: SignInArea, ident: Identifier, password: string): Promise<SignInResult> {
   const { perAccount, perAddress } = LIMITS[area];

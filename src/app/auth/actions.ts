@@ -61,9 +61,9 @@ export async function login(_: AuthState, formData: FormData): Promise<AuthState
   await createSession(user.id);
   // A temporary password from the admin is replaced before anything else.
   if (user.mustChangePassword) redirect("/account/settings?newpw=1#sozlama-parol");
-  // Without a page to return to, bloggers land in their studio.
+  // Without a page to return to, admins land in the admin panel and bloggers in their studio.
   const asked = formData.get("next");
-  const home = user.role === "creator" ? "/dashboard" : "/recipes";
+  const home = user.role === "admin" ? "/admin" : user.role === "creator" ? "/dashboard" : "/recipes";
   redirect(typeof asked === "string" && asked && asked !== "/recipes" ? safeNext(asked) : home);
 }
 
