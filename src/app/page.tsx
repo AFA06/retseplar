@@ -69,7 +69,7 @@ export default async function HomePage() {
           <SectionHeading id="creators-heading" title={t("home.creators")} note={t("home.creatorsNote")} href="/community" linkLabel={t("nav.community")} />
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {creators.filter((c) => c.recipeCount > 0).slice(0, 6).map((c) => (
-              <CreatorTile key={c.id} href={`/creators/${c.slug}`} name={c.name} bio={c.bio} avatarUrl={c.avatarUrl} price={c.subscriptionPrice} facts={`${c.recipeCount} ${t("recipes.countNoun", { count: c.recipeCount })}`} />
+              <CreatorTile key={c.id} href={`/creators/${c.slug}`} name={c.name} bio={c.bio} avatarUrl={c.avatarUrl} facts={`${c.recipeCount} ${t("recipes.countNoun", { count: c.recipeCount })}`} />
             ))}
           </div>
         </Container>
