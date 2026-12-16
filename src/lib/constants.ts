@@ -40,3 +40,6 @@ export const NAVIGATION_LINKS = {
     ],
   },
 } as const;
+
+/** Telegram account (without @) that helps people who forgot their password: it issues a temporary one from the admin panel. */
+export const SUPPORT_TELEGRAM = "xusnida_azim";
