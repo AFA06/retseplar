@@ -20,10 +20,10 @@ export async function SiteFooter() {
             <p className="mt-3 text-sm leading-relaxed text-amber-600">{t("site.tagline")}. {t("footer.madeFor")}</p>
           </div>
           <nav aria-label={t("nav.footer")}>
-            <ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
+            <ul className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-amber-900 hover:text-amber-700">{t(link.label)}</Link>
+                  <Link href={link.href} className="inline-flex min-h-11 items-center text-amber-900 hover:text-amber-700">{t(link.label)}</Link>
                 </li>
               ))}
             </ul>

@@ -208,7 +208,7 @@ export function SearchForm({ action, defaultValue, placeholder, hidden }: { acti
         name="q"
         defaultValue={defaultValue}
         placeholder={placeholder}
-        className="h-11 w-full rounded-md border border-amber-200 bg-amber-100 pl-9 pr-3 text-sm text-amber-950 placeholder:text-amber-500 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
+        className="h-11 w-full rounded-md border border-amber-200 bg-amber-100 pl-9 pr-3 text-base text-amber-950 sm:text-sm placeholder:text-amber-500 focus:border-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-700/20"
       />
     </form>
   );
