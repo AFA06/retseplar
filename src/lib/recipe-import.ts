@@ -20,6 +20,7 @@ const orNull = (type: string, description?: string) => ({ type: [type, "null"], 
 export const IMPORT_JSON_SCHEMA = {
   type: "object",
   properties: {
+    language: { type: "string", description: "ISO 639-1 code of the video's language; every text below is written in it" },
     isRecipe: { type: "boolean", description: "false when the video does not show how to cook something" },
     title: orNull("string"),
     description: orNull("string", "One or two sentences about the dish, from the video only"),
@@ -54,7 +55,7 @@ export const IMPORT_JSON_SCHEMA = {
     },
     uncertain: { type: "array", items: { type: "string" }, description: "Short notes on anything unclear, guessed at or contradictory" },
   },
-  required: ["isRecipe", "title", "description", "servings", "prepMinutes", "cookMinutes", "difficulty", "category", "ingredients", "steps", "uncertain"],
+  required: ["language", "isRecipe", "title", "description", "servings", "prepMinutes", "cookMinutes", "difficulty", "category", "ingredients", "steps", "uncertain"],
 } as const;
 
 const text = (max: number) => z.string().nullish().transform((v) => (v ?? "").trim().slice(0, max));
