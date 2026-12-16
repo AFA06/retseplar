@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gt, lt } from "drizzle-orm";
+import { and, count, desc, eq, gt, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
 
 const MINUTE = 60_000;
@@ -32,6 +32,13 @@ export async function record(kind: string, keyHash: string): Promise<void> {
 export async function allow(kind: string, keyHash: string, max: number, windowMs: number): Promise<boolean> {
   await record(kind, keyHash);
   return (await tally(kind, keyHash, windowMs)) <= max;
+}
+
+/** Gives back the most recent attempt of this kind, for an attempt that failed through no fault of the caller. */
+export async function refund(kind: string, keyHash: string): Promise<void> {
+  const e = schema.authEvents;
+  const [latest] = await db.select({ id: e.id }).from(e).where(and(eq(e.kind, kind), eq(e.keyHash, keyHash))).orderBy(desc(e.createdAt)).limit(1);
+  if (latest) await db.delete(e).where(eq(e.id, latest.id));
 }
 
 export async function clear(kind: string, keyHash: string): Promise<void> {

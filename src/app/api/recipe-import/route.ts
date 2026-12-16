@@ -6,7 +6,7 @@ import { toImportedRecipe, youtubeId } from "@/lib/recipe-import";
 import { getCurrentUser } from "@/server/auth";
 import { getCreatorForUser } from "@/server/creator";
 import { discardUpload } from "@/server/media";
-import { WINDOW, allow } from "@/server/rate-limit";
+import { WINDOW, allow, refund } from "@/server/rate-limit";
 import { ImportError, importConfigured, readRecipeFromVideo, type VideoInput } from "@/server/recipe-import";
 import { keyedHash } from "@/server/security";
 import { getStorage } from "@/server/storage";
@@ -46,7 +46,16 @@ export async function POST(request: Request) {
     input = { fileUrl: await storage.createReadUrl(asset.key, LINK_SECONDS), contentType: asset.type };
   } else return fail("imp.err.link", 400);
 
-  if (!(await allow("recipe-import", keyedHash("user", user.id), PER_CREATOR_DAY, WINDOW.day)) || !(await allow("recipe-import-all", "all", PER_SITE_DAY, WINDOW.day))) return fail("imp.err.limit", 429);
+  // A try is counted up front, so parallel requests cannot slip past the limit, and handed back when it cost
+  // nothing: when it was refused here, or when Google turned it away before reading the video.
+  const own = keyedHash("user", user.id);
+  const refundTry = () => Promise.all([refund("recipe-import", own), refund("recipe-import-all", "all")]).catch(() => undefined);
+  const ownOk = await allow("recipe-import", own, PER_CREATOR_DAY, WINDOW.day);
+  const siteOk = await allow("recipe-import-all", "all", PER_SITE_DAY, WINDOW.day);
+  if (!ownOk || !siteOk) {
+    await refundTry();
+    return fail("imp.err.limit", 429);
+  }
 
   try {
     const answer = await readRecipeFromVideo(input, locale, AbortSignal.any([request.signal, AbortSignal.timeout(TIME_LIMIT_MS)]));
@@ -57,6 +66,8 @@ export async function POST(request: Request) {
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("recipe import failed:", error instanceof Error ? error.message : "unknown");
+    // Google refused or could not be reached: nothing was read, so the creator keeps the try.
+    if (error instanceof ImportError && error.reason === "busy") await refundTry();
     return error instanceof ImportError && error.reason === "unreadable" ? fail("imp.err.unreadable", 422) : fail("imp.err.busy", 502);
   }
 }
